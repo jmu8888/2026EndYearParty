@@ -42,6 +42,12 @@ td.c label{display:flex;align-items:center;justify-content:center;min-height:44p
 td.c input{width:22px;height:22px;accent-color:#1f7a3d;cursor:pointer}
 tr.on td{background:#e9f5ec}
 tr.busy td.c{opacity:.45}
+dialog{border:0;border-radius:12px;padding:22px;width:min(340px,90vw);text-align:center;color:#2b2320}
+dialog::backdrop{background:#0008}
+dialog p{margin:0 0 18px;font-size:18px}
+dialog div{display:flex;gap:10px}
+dialog button{flex:1;height:44px;font:inherit;border-radius:8px;border:1px solid #a3201c;background:#fff;color:#a3201c;cursor:pointer}
+dialog #keep{background:#a3201c;color:#fff}
 #none{text-align:center;padding:40px 0;color:#6b5d56}
 @media(max-width:600px){.groups{display:grid;grid-template-columns:repeat(4,1fr)}.groups button{height:40px;white-space:normal;line-height:1.15}.count b{font-size:26px}th,td{padding:7px 6px;font-size:15px}.n{width:44px}.name{width:88px}.c{width:62px}.bar input[type=search]{flex:1;width:auto;min-width:120px}.count{width:100%}}
 @media print{.bar{position:static;background:none;color:#000}.bar input,.bar label,.groups{display:none}body{background:#fff}tr{break-inside:avoid}}
@@ -176,6 +182,8 @@ tr.busy td.c{opacity:.45}
 </tbody></table></section>
 <p id="none" hidden>没有符合条件的人。</p>
 </main>
+<dialog id="ask" aria-labelledby="askt"><p id="askt">确定取消 <b id="who"></b> 的出席确认吗？</p>
+<div><button type="button" id="keep" autofocus>保留</button><button type="button" id="undo">取消出席</button></div></dialog>
 <script>
 (function(){
 // 这两个值本来就是公开的；访客能做什么由数据库的权限规则决定。
@@ -233,7 +241,17 @@ function render(){
   document.getElementById('total').textContent=total;
   document.getElementById('none').hidden=shown>0;
 }
-boxes.forEach(function(b){b.addEventListener('change',function(){push(b)})});
+var ask=document.getElementById('ask'),asking=null;
+boxes.forEach(function(b){b.addEventListener('change',function(){
+  if(b.checked)return push(b);
+  b.checked=true; // 取消勾选前先确认，防止误点
+  var name=b.closest('tr').cells[1].textContent;
+  if(!ask.showModal){if(confirm('确定取消 '+name+' 的出席确认吗？')){b.checked=false;push(b)}return}
+  asking=b;document.getElementById('who').textContent=name;ask.showModal();
+})});
+document.getElementById('keep').addEventListener('click',function(){ask.close()});
+document.getElementById('undo').addEventListener('click',function(){var b=asking;ask.close();if(b){b.checked=false;push(b)}});
+ask.addEventListener('close',function(){asking=null});
 tabs.forEach(function(g){g.addEventListener('click',function(){
   group=+g.dataset.g;
   tabs.forEach(function(x){x.setAttribute('aria-pressed',x===g)});
