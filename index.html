@@ -18,7 +18,7 @@ header .ev{margin-top:10px;color:#2b2320}
 .ev b{font-size:18px}
 .ev a{color:#a3201c}
 .groups{display:flex;gap:6px;width:100%}
-.groups button{flex:1;height:34px;padding:0 2px;font:inherit;font-size:14px;white-space:nowrap;border:1px solid #ffffff80;border-radius:6px;background:transparent;color:#fff;cursor:pointer}
+.groups button{flex:1 1 auto;word-break:keep-all;height:34px;padding:0 2px;font:inherit;font-size:14px;white-space:nowrap;border:1px solid #ffffff80;border-radius:6px;background:transparent;color:#fff;cursor:pointer}
 .groups button[aria-pressed=true]{background:#fff;color:#a3201c;font-weight:600}
 .bar{position:sticky;top:0;z-index:2;background:#a3201c;color:#fff}
 .bar .in{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
@@ -43,7 +43,7 @@ td.c input{width:22px;height:22px;accent-color:#1f7a3d;cursor:pointer}
 tr.on td{background:#e9f5ec}
 tr.busy td.c{opacity:.45}
 #none{text-align:center;padding:40px 0;color:#6b5d56}
-@media(max-width:600px){.groups{display:grid;grid-template-columns:repeat(4,1fr)}.count b{font-size:26px}th,td{padding:7px 6px;font-size:15px}.n{width:44px}.name{width:88px}.c{width:62px}.bar input[type=search]{flex:1;width:auto;min-width:120px}.count{width:100%}}
+@media(max-width:600px){.groups{display:grid;grid-template-columns:repeat(4,1fr)}.groups button{height:40px;white-space:normal;line-height:1.15}.count b{font-size:26px}th,td{padding:7px 6px;font-size:15px}.n{width:44px}.name{width:88px}.c{width:62px}.bar input[type=search]{flex:1;width:auto;min-width:120px}.count{width:100%}}
 @media print{.bar{position:static;background:none;color:#000}.bar input,.bar label,.groups{display:none}body{background:#fff}tr{break-inside:avoid}}
 </style>
 </head>
@@ -51,7 +51,7 @@ tr.busy td.c{opacity:.45}
 <header class="in"><h1><small>美国华盛顿地区同乡会联合会</small><br>2026年度总结暨迎接新年活动邀请确认</h1>
 <p class="ev"><b>2027年1月9日 星期六 5–8:30 PM</b><br>CCACC 美京华人活动中心<br><a href="https://www.google.com/maps/search/?api=1&amp;query=9318+Gaither+Road+Suite+215+Gaithersburg+MD+20877" target="_blank" rel="noopener">📍 9318 Gaither Road, Suite 215, Gaithersburg, MD 20877</a></p></header>
 <div class="bar"><div class="in">
-<nav class="groups" aria-label="组别"><button type="button" data-g="0" aria-pressed="true">全部</button><button type="button" data-g="1" aria-pressed="false">历届会长</button><button type="button" data-g="2" aria-pressed="false">同乡会会长</button><button type="button" data-g="3" aria-pressed="false">执委会</button><button type="button" data-g="4" aria-pressed="false">摄影义工</button><button type="button" data-g="5" aria-pressed="false">技术支持</button><button type="button" data-g="6" aria-pressed="false">赞助单位</button></nav>
+<nav class="groups" aria-label="组别"><button type="button" data-g="0" aria-pressed="true">全部</button><button type="button" data-g="1" aria-pressed="false">历届会长/<wbr>理事长</button><button type="button" data-g="2" aria-pressed="false">同乡会会长</button><button type="button" data-g="3" aria-pressed="false">执委会</button><button type="button" data-g="4" aria-pressed="false">摄影义工</button><button type="button" data-g="5" aria-pressed="false">技术支持</button><button type="button" data-g="6" aria-pressed="false">赞助单位</button></nav>
 <div class="count" aria-live="polite">确认出席 <b id="total">0</b> 人 / 共 93 人</div>
 <input type="search" id="q" placeholder="搜索姓名或身份" aria-label="搜索姓名或身份">
 <label><input type="checkbox" id="only">只看已确认</label>
@@ -59,8 +59,7 @@ tr.busy td.c{opacity:.45}
 <div id="warn" role="status" hidden></div>
 <!-- data-key 是数据库里的编号，和显示的序号无关。改名单时不要改动或重复使用已有编号；95 到 98 已用过，新增的人用 99 到 200。 -->
 <main>
-<section><h2><span>一、联合会历届会长、历任理事长</span><span class="sc"></span></h2>
-<p class="note">现任理事长胡荣华列在第三部分。</p>
+<section><h2><span>一、历届会长/理事长</span><span class="sc"></span></h2>
 <table><thead><tr><th class="n">序号</th><th class="name">姓名</th><th>身份</th><th class="c">确认出席</th></tr></thead><tbody>
 <tr><td class="n">1</td><td class="name">龚锦</td><td>第1届会长</td><td class="c"><label><input type="checkbox" data-key="1" aria-label="龚锦 出席"></label></td></tr>
 <tr><td class="n">2</td><td class="name">何晓慧</td><td>第3、4届会长</td><td class="c"><label><input type="checkbox" data-key="2" aria-label="何晓慧 出席"></label></td></tr>
@@ -69,64 +68,64 @@ tr.busy td.c{opacity:.45}
 <tr><td class="n">5</td><td class="name">周刚</td><td>第10、11届会长；甘肃同乡联谊会会长</td><td class="c"><label><input type="checkbox" data-key="5" aria-label="周刚 出席"></label></td></tr>
 <tr><td class="n">6</td><td class="name">徐江</td><td>第12届会长（现任）；前任理事长</td><td class="c"><label><input type="checkbox" data-key="6" aria-label="徐江 出席"></label></td></tr>
 <tr><td class="n">7</td><td class="name">黄雷</td><td>前任理事长</td><td class="c"><label><input type="checkbox" data-key="7" aria-label="黄雷 出席"></label></td></tr>
+<tr><td class="n">8</td><td class="name">胡荣华</td><td>理事长（现任）、艺术委员会</td><td class="c"><label><input type="checkbox" data-key="58" aria-label="胡荣华 出席"></label></td></tr>
 </tbody></table></section>
 <section><h2><span>二、各同乡会会长</span><span class="sc"></span></h2>
 <p class="note">按各同乡会排列，含本届和继任会长。另有1人已列在前面：周刚。</p>
 <table><thead><tr><th class="n">序号</th><th class="name">姓名</th><th>身份</th><th class="c">确认出席</th></tr></thead><tbody>
-<tr><td class="n">8</td><td class="name">袁小方</td><td>安徽同乡联合会会长</td><td class="c"><label><input type="checkbox" data-key="8" aria-label="袁小方 出席"></label></td></tr>
-<tr><td class="n">9</td><td class="name">王维</td><td>北京同乡会会长</td><td class="c"><label><input type="checkbox" data-key="9" aria-label="王维 出席"></label></td></tr>
-<tr><td class="n">10</td><td class="name">朱晓波</td><td>重庆同乡会会长</td><td class="c"><label><input type="checkbox" data-key="10" aria-label="朱晓波 出席"></label></td></tr>
-<tr><td class="n">11</td><td class="name">乔景渌</td><td>东北同乡会会长</td><td class="c"><label><input type="checkbox" data-key="11" aria-label="乔景渌 出席"></label></td></tr>
-<tr><td class="n">12</td><td class="name">郑乔云</td><td>美国福建同乡联合会会长；商务发展委员会</td><td class="c"><label><input type="checkbox" data-key="12" aria-label="郑乔云 出席"></label></td></tr>
-<tr><td class="n">13</td><td class="name">叶爱军</td><td>广东同乡会会长</td><td class="c"><label><input type="checkbox" data-key="14" aria-label="叶爱军 出席"></label></td></tr>
-<tr><td class="n">14</td><td class="name">伍泽强</td><td>广东同乡会继任会长</td><td class="c"><label><input type="checkbox" data-key="15" aria-label="伍泽强 出席"></label></td></tr>
-<tr><td class="n">15</td><td class="name">黄胭樱</td><td>广西同乡会会长；白金赞助商（国田集团）</td><td class="c"><label><input type="checkbox" data-key="16" aria-label="黄胭樱 出席"></label></td></tr>
-<tr><td class="n">16</td><td class="name">王超杰</td><td>海南同乡会会长；副秘书长（Eric Wang）</td><td class="c"><label><input type="checkbox" data-key="17" aria-label="王超杰 出席"></label></td></tr>
-<tr><td class="n">17</td><td class="name">张明慧</td><td>河北同乡会会长；副秘书长</td><td class="c"><label><input type="checkbox" data-key="18" aria-label="张明慧 出席"></label></td></tr>
-<tr><td class="n">18</td><td class="name">白任奎</td><td>河南同乡会会长</td><td class="c"><label><input type="checkbox" data-key="19" aria-label="白任奎 出席"></label></td></tr>
-<tr><td class="n">19</td><td class="name">王晴阳</td><td>黑龙江同乡会会长；财务经理</td><td class="c"><label><input type="checkbox" data-key="20" aria-label="王晴阳 出席"></label></td></tr>
-<tr><td class="n">20</td><td class="name">蔡春生</td><td>湖北同乡会会长；秘书长、社区服务部部长</td><td class="c"><label><input type="checkbox" data-key="21" aria-label="蔡春生 出席"></label></td></tr>
-<tr><td class="n">21</td><td class="name">朱峻</td><td>湖北同乡会会长</td><td class="c"><label><input type="checkbox" data-key="22" aria-label="朱峻 出席"></label></td></tr>
-<tr><td class="n">22</td><td class="name">谢红</td><td>湖南同乡会会长</td><td class="c"><label><input type="checkbox" data-key="23" aria-label="谢红 出席"></label></td></tr>
-<tr><td class="n">23</td><td class="name">彭根永</td><td>湖南同乡会会长（卸任会长）</td><td class="c"><label><input type="checkbox" data-key="24" aria-label="彭根永 出席"></label></td></tr>
-<tr><td class="n">24</td><td class="name">高杨</td><td>华北同乡会会长；副会长</td><td class="c"><label><input type="checkbox" data-key="25" aria-label="高杨 出席"></label></td></tr>
-<tr><td class="n">25</td><td class="name">金英姬</td><td>吉林同乡会会长；志愿者部部长</td><td class="c"><label><input type="checkbox" data-key="26" aria-label="金英姬 出席"></label></td></tr>
-<tr><td class="n">26</td><td class="name">傅有彤</td><td>江苏暨南京同乡会会长</td><td class="c"><label><input type="checkbox" data-key="27" aria-label="傅有彤 出席"></label></td></tr>
-<tr><td class="n">27</td><td class="name">龚文萍</td><td>江西同乡会会长</td><td class="c"><label><input type="checkbox" data-key="28" aria-label="龚文萍 出席"></label></td></tr>
-<tr><td class="n">28</td><td class="name">黄闪</td><td>辽宁同乡会会长</td><td class="c"><label><input type="checkbox" data-key="29" aria-label="黄闪 出席"></label></td></tr>
-<tr><td class="n">29</td><td class="name">康雨鑫</td><td>南通同乡会会长；副会长、信息技术部部长</td><td class="c"><label><input type="checkbox" data-key="30" aria-label="康雨鑫 出席"></label></td></tr>
-<tr><td class="n">30</td><td class="name">杨永胜</td><td>内蒙古同乡会副会长（代杨小平会长出席）</td><td class="c"><label><input type="checkbox" data-key="98" aria-label="杨永胜 出席"></label></td></tr>
-<tr><td class="n">31</td><td class="name">李燕</td><td>宁夏同乡会会长</td><td class="c"><label><input type="checkbox" data-key="32" aria-label="李燕 出席"></label></td></tr>
-<tr><td class="n">32</td><td class="name">潘玮</td><td>青海同乡会会长</td><td class="c"><label><input type="checkbox" data-key="33" aria-label="潘玮 出席"></label></td></tr>
-<tr><td class="n">33</td><td class="name">侯赣东</td><td>山东同乡会会长；会员服务部部长</td><td class="c"><label><input type="checkbox" data-key="34" aria-label="侯赣东 出席"></label></td></tr>
-<tr><td class="n">34</td><td class="name">李莹</td><td>山西同乡会会长</td><td class="c"><label><input type="checkbox" data-key="35" aria-label="李莹 出席"></label></td></tr>
-<tr><td class="n">35</td><td class="name">闫格</td><td>陕西同乡会会长；副秘书长</td><td class="c"><label><input type="checkbox" data-key="36" aria-label="闫格 出席"></label></td></tr>
-<tr><td class="n">36</td><td class="name">何洁</td><td>上海同乡联合会会长；摄影</td><td class="c"><label><input type="checkbox" data-key="37" aria-label="何洁 出席"></label></td></tr>
-<tr><td class="n">37</td><td class="name">杨帆</td><td>四川暨重庆同乡会会长</td><td class="c"><label><input type="checkbox" data-key="38" aria-label="杨帆 出席"></label></td></tr>
-<tr><td class="n">38</td><td class="name">郭辉灵</td><td>天津同乡会会长；副会长、总务后勤部部长</td><td class="c"><label><input type="checkbox" data-key="39" aria-label="郭辉灵 出席"></label></td></tr>
-<tr><td class="n">39</td><td class="name">曹秋华</td><td>无锡同乡会会长</td><td class="c"><label><input type="checkbox" data-key="40" aria-label="曹秋华 出席"></label></td></tr>
-<tr><td class="n">40</td><td class="name">孙焰</td><td>西北同乡会会长</td><td class="c"><label><input type="checkbox" data-key="41" aria-label="孙焰 出席"></label></td></tr>
-<tr><td class="n">41</td><td class="name">王晓辉</td><td>海外新疆联合会会长</td><td class="c"><label><input type="checkbox" data-key="42" aria-label="王晓辉 出席"></label></td></tr>
-<tr><td class="n">42</td><td class="name">马六生</td><td>徐州同乡会会长</td><td class="c"><label><input type="checkbox" data-key="43" aria-label="马六生 出席"></label></td></tr>
-<tr><td class="n">43</td><td class="name">徐敏</td><td>盐城同乡会会长；副会长</td><td class="c"><label><input type="checkbox" data-key="44" aria-label="徐敏 出席"></label></td></tr>
-<tr><td class="n">44</td><td class="name">程绍铭</td><td>云南同乡会会长；法律顾问、理事会秘书长</td><td class="c"><label><input type="checkbox" data-key="45" aria-label="程绍铭 出席"></label></td></tr>
-<tr><td class="n">45</td><td class="name">包昌鑫</td><td>浙江同乡会会长；副秘书长</td><td class="c"><label><input type="checkbox" data-key="46" aria-label="包昌鑫 出席"></label></td></tr>
+<tr><td class="n">9</td><td class="name">袁小方</td><td>安徽同乡联合会会长</td><td class="c"><label><input type="checkbox" data-key="8" aria-label="袁小方 出席"></label></td></tr>
+<tr><td class="n">10</td><td class="name">王维</td><td>北京同乡会会长</td><td class="c"><label><input type="checkbox" data-key="9" aria-label="王维 出席"></label></td></tr>
+<tr><td class="n">11</td><td class="name">朱晓波</td><td>重庆同乡会会长</td><td class="c"><label><input type="checkbox" data-key="10" aria-label="朱晓波 出席"></label></td></tr>
+<tr><td class="n">12</td><td class="name">乔景渌</td><td>东北同乡会会长</td><td class="c"><label><input type="checkbox" data-key="11" aria-label="乔景渌 出席"></label></td></tr>
+<tr><td class="n">13</td><td class="name">郑乔云</td><td>美国福建同乡联合会会长；商务发展委员会</td><td class="c"><label><input type="checkbox" data-key="12" aria-label="郑乔云 出席"></label></td></tr>
+<tr><td class="n">14</td><td class="name">叶爱军</td><td>广东同乡会会长</td><td class="c"><label><input type="checkbox" data-key="14" aria-label="叶爱军 出席"></label></td></tr>
+<tr><td class="n">15</td><td class="name">伍泽强</td><td>广东同乡会继任会长</td><td class="c"><label><input type="checkbox" data-key="15" aria-label="伍泽强 出席"></label></td></tr>
+<tr><td class="n">16</td><td class="name">黄胭樱</td><td>广西同乡会会长；白金赞助商（国田集团）</td><td class="c"><label><input type="checkbox" data-key="16" aria-label="黄胭樱 出席"></label></td></tr>
+<tr><td class="n">17</td><td class="name">王超杰</td><td>海南同乡会会长；副秘书长（Eric Wang）</td><td class="c"><label><input type="checkbox" data-key="17" aria-label="王超杰 出席"></label></td></tr>
+<tr><td class="n">18</td><td class="name">张明慧</td><td>河北同乡会会长；副秘书长</td><td class="c"><label><input type="checkbox" data-key="18" aria-label="张明慧 出席"></label></td></tr>
+<tr><td class="n">19</td><td class="name">白任奎</td><td>河南同乡会会长</td><td class="c"><label><input type="checkbox" data-key="19" aria-label="白任奎 出席"></label></td></tr>
+<tr><td class="n">20</td><td class="name">王晴阳</td><td>黑龙江同乡会会长；财务经理</td><td class="c"><label><input type="checkbox" data-key="20" aria-label="王晴阳 出席"></label></td></tr>
+<tr><td class="n">21</td><td class="name">蔡春生</td><td>湖北同乡会会长；秘书长、社区服务部部长</td><td class="c"><label><input type="checkbox" data-key="21" aria-label="蔡春生 出席"></label></td></tr>
+<tr><td class="n">22</td><td class="name">朱峻</td><td>湖北同乡会会长</td><td class="c"><label><input type="checkbox" data-key="22" aria-label="朱峻 出席"></label></td></tr>
+<tr><td class="n">23</td><td class="name">谢红</td><td>湖南同乡会会长</td><td class="c"><label><input type="checkbox" data-key="23" aria-label="谢红 出席"></label></td></tr>
+<tr><td class="n">24</td><td class="name">彭根永</td><td>湖南同乡会会长（卸任会长）</td><td class="c"><label><input type="checkbox" data-key="24" aria-label="彭根永 出席"></label></td></tr>
+<tr><td class="n">25</td><td class="name">高杨</td><td>华北同乡会会长；副会长</td><td class="c"><label><input type="checkbox" data-key="25" aria-label="高杨 出席"></label></td></tr>
+<tr><td class="n">26</td><td class="name">金英姬</td><td>吉林同乡会会长；志愿者部部长</td><td class="c"><label><input type="checkbox" data-key="26" aria-label="金英姬 出席"></label></td></tr>
+<tr><td class="n">27</td><td class="name">傅有彤</td><td>江苏暨南京同乡会会长</td><td class="c"><label><input type="checkbox" data-key="27" aria-label="傅有彤 出席"></label></td></tr>
+<tr><td class="n">28</td><td class="name">龚文萍</td><td>江西同乡会会长</td><td class="c"><label><input type="checkbox" data-key="28" aria-label="龚文萍 出席"></label></td></tr>
+<tr><td class="n">29</td><td class="name">黄闪</td><td>辽宁同乡会会长</td><td class="c"><label><input type="checkbox" data-key="29" aria-label="黄闪 出席"></label></td></tr>
+<tr><td class="n">30</td><td class="name">康雨鑫</td><td>南通同乡会会长；副会长、信息技术部部长</td><td class="c"><label><input type="checkbox" data-key="30" aria-label="康雨鑫 出席"></label></td></tr>
+<tr><td class="n">31</td><td class="name">杨永胜</td><td>内蒙古同乡会副会长（代杨小平会长出席）</td><td class="c"><label><input type="checkbox" data-key="98" aria-label="杨永胜 出席"></label></td></tr>
+<tr><td class="n">32</td><td class="name">李燕</td><td>宁夏同乡会会长</td><td class="c"><label><input type="checkbox" data-key="32" aria-label="李燕 出席"></label></td></tr>
+<tr><td class="n">33</td><td class="name">潘玮</td><td>青海同乡会会长</td><td class="c"><label><input type="checkbox" data-key="33" aria-label="潘玮 出席"></label></td></tr>
+<tr><td class="n">34</td><td class="name">侯赣东</td><td>山东同乡会会长；会员服务部部长</td><td class="c"><label><input type="checkbox" data-key="34" aria-label="侯赣东 出席"></label></td></tr>
+<tr><td class="n">35</td><td class="name">李莹</td><td>山西同乡会会长</td><td class="c"><label><input type="checkbox" data-key="35" aria-label="李莹 出席"></label></td></tr>
+<tr><td class="n">36</td><td class="name">闫格</td><td>陕西同乡会会长；副秘书长</td><td class="c"><label><input type="checkbox" data-key="36" aria-label="闫格 出席"></label></td></tr>
+<tr><td class="n">37</td><td class="name">何洁</td><td>上海同乡联合会会长；摄影</td><td class="c"><label><input type="checkbox" data-key="37" aria-label="何洁 出席"></label></td></tr>
+<tr><td class="n">38</td><td class="name">杨帆</td><td>四川暨重庆同乡会会长</td><td class="c"><label><input type="checkbox" data-key="38" aria-label="杨帆 出席"></label></td></tr>
+<tr><td class="n">39</td><td class="name">郭辉灵</td><td>天津同乡会会长；副会长、总务后勤部部长</td><td class="c"><label><input type="checkbox" data-key="39" aria-label="郭辉灵 出席"></label></td></tr>
+<tr><td class="n">40</td><td class="name">曹秋华</td><td>无锡同乡会会长</td><td class="c"><label><input type="checkbox" data-key="40" aria-label="曹秋华 出席"></label></td></tr>
+<tr><td class="n">41</td><td class="name">孙焰</td><td>西北同乡会会长</td><td class="c"><label><input type="checkbox" data-key="41" aria-label="孙焰 出席"></label></td></tr>
+<tr><td class="n">42</td><td class="name">王晓辉</td><td>海外新疆联合会会长</td><td class="c"><label><input type="checkbox" data-key="42" aria-label="王晓辉 出席"></label></td></tr>
+<tr><td class="n">43</td><td class="name">马六生</td><td>徐州同乡会会长</td><td class="c"><label><input type="checkbox" data-key="43" aria-label="马六生 出席"></label></td></tr>
+<tr><td class="n">44</td><td class="name">徐敏</td><td>盐城同乡会会长；副会长</td><td class="c"><label><input type="checkbox" data-key="44" aria-label="徐敏 出席"></label></td></tr>
+<tr><td class="n">45</td><td class="name">程绍铭</td><td>云南同乡会会长；法律顾问、理事会秘书长</td><td class="c"><label><input type="checkbox" data-key="45" aria-label="程绍铭 出席"></label></td></tr>
+<tr><td class="n">46</td><td class="name">包昌鑫</td><td>浙江同乡会会长；副秘书长</td><td class="c"><label><input type="checkbox" data-key="46" aria-label="包昌鑫 出席"></label></td></tr>
 </tbody></table></section>
 <section><h2><span>三、执委会成员</span><span class="sc"></span></h2>
-<p class="note">另有15人已列在前面：徐江、高杨、郭辉灵、康雨鑫、徐敏、蔡春生、包昌鑫、张明慧、闫格、王超杰、王晴阳、程绍铭、郑乔云、侯赣东、金英姬。</p>
+<p class="note">另有16人已列在前面：徐江、胡荣华、高杨、郭辉灵、康雨鑫、徐敏、蔡春生、包昌鑫、张明慧、闫格、王超杰、王晴阳、程绍铭、郑乔云、侯赣东、金英姬。</p>
 <table><thead><tr><th class="n">序号</th><th class="name">姓名</th><th>身份</th><th class="c">确认出席</th></tr></thead><tbody>
-<tr><td class="n">46</td><td class="name">姜岳洋</td><td>常务副会长、商务发展委员会</td><td class="c"><label><input type="checkbox" data-key="47" aria-label="姜岳洋 出席"></label></td></tr>
-<tr><td class="n">47</td><td class="name">龚剑平</td><td>副会长、讲座部部长</td><td class="c"><label><input type="checkbox" data-key="48" aria-label="龚剑平 出席"></label></td></tr>
-<tr><td class="n">48</td><td class="name">胡宏</td><td>副会长、艺术委员会</td><td class="c"><label><input type="checkbox" data-key="49" aria-label="胡宏 出席"></label></td></tr>
-<tr><td class="n">49</td><td class="name">廖伟</td><td>副会长、公共关系部部长</td><td class="c"><label><input type="checkbox" data-key="50" aria-label="廖伟 出席"></label></td></tr>
-<tr><td class="n">50</td><td class="name">穆建西</td><td>副会长、艺术委员会</td><td class="c"><label><input type="checkbox" data-key="51" aria-label="穆建西 出席"></label></td></tr>
-<tr><td class="n">51</td><td class="name">王博</td><td>副会长、赞助筹款部部长；黄金赞助商（跨聚签证服务中心）</td><td class="c"><label><input type="checkbox" data-key="52" aria-label="王博 出席"></label></td></tr>
-<tr><td class="n">52</td><td class="name">许纲</td><td>副会长、资产管理部部长</td><td class="c"><label><input type="checkbox" data-key="53" aria-label="许纲 出席"></label></td></tr>
-<tr><td class="n">53</td><td class="name">余本智</td><td>副会长、会计、票务部部长</td><td class="c"><label><input type="checkbox" data-key="54" aria-label="余本智 出席"></label></td></tr>
-<tr><td class="n">54</td><td class="name">翟相林</td><td>副会长、科技发展部部长</td><td class="c"><label><input type="checkbox" data-key="55" aria-label="翟相林 出席"></label></td></tr>
-<tr><td class="n">55</td><td class="name">林芳</td><td>财务总监</td><td class="c"><label><input type="checkbox" data-key="56" aria-label="林芳 出席"></label></td></tr>
-<tr><td class="n">56</td><td class="name">钟家钰</td><td>法律顾问；白金赞助商（钟家钰律师事务所）</td><td class="c"><label><input type="checkbox" data-key="57" aria-label="钟家钰 出席"></label></td></tr>
-<tr><td class="n">57</td><td class="name">胡荣华</td><td>理事长（现任）、艺术委员会</td><td class="c"><label><input type="checkbox" data-key="58" aria-label="胡荣华 出席"></label></td></tr>
+<tr><td class="n">47</td><td class="name">姜岳洋</td><td>常务副会长、商务发展委员会</td><td class="c"><label><input type="checkbox" data-key="47" aria-label="姜岳洋 出席"></label></td></tr>
+<tr><td class="n">48</td><td class="name">龚剑平</td><td>副会长、讲座部部长</td><td class="c"><label><input type="checkbox" data-key="48" aria-label="龚剑平 出席"></label></td></tr>
+<tr><td class="n">49</td><td class="name">胡宏</td><td>副会长、艺术委员会</td><td class="c"><label><input type="checkbox" data-key="49" aria-label="胡宏 出席"></label></td></tr>
+<tr><td class="n">50</td><td class="name">廖伟</td><td>副会长、公共关系部部长</td><td class="c"><label><input type="checkbox" data-key="50" aria-label="廖伟 出席"></label></td></tr>
+<tr><td class="n">51</td><td class="name">穆建西</td><td>副会长、艺术委员会</td><td class="c"><label><input type="checkbox" data-key="51" aria-label="穆建西 出席"></label></td></tr>
+<tr><td class="n">52</td><td class="name">王博</td><td>副会长、赞助筹款部部长；黄金赞助商（跨聚签证服务中心）</td><td class="c"><label><input type="checkbox" data-key="52" aria-label="王博 出席"></label></td></tr>
+<tr><td class="n">53</td><td class="name">许纲</td><td>副会长、资产管理部部长</td><td class="c"><label><input type="checkbox" data-key="53" aria-label="许纲 出席"></label></td></tr>
+<tr><td class="n">54</td><td class="name">余本智</td><td>副会长、会计、票务部部长</td><td class="c"><label><input type="checkbox" data-key="54" aria-label="余本智 出席"></label></td></tr>
+<tr><td class="n">55</td><td class="name">翟相林</td><td>副会长、科技发展部部长</td><td class="c"><label><input type="checkbox" data-key="55" aria-label="翟相林 出席"></label></td></tr>
+<tr><td class="n">56</td><td class="name">林芳</td><td>财务总监</td><td class="c"><label><input type="checkbox" data-key="56" aria-label="林芳 出席"></label></td></tr>
+<tr><td class="n">57</td><td class="name">钟家钰</td><td>法律顾问；白金赞助商（钟家钰律师事务所）</td><td class="c"><label><input type="checkbox" data-key="57" aria-label="钟家钰 出席"></label></td></tr>
 <tr><td class="n">58</td><td class="name">刘佳</td><td>商务发展委员会</td><td class="c"><label><input type="checkbox" data-key="59" aria-label="刘佳 出席"></label></td></tr>
 <tr><td class="n">59</td><td class="name">刘玉红</td><td>体育部部长</td><td class="c"><label><input type="checkbox" data-key="60" aria-label="刘玉红 出席"></label></td></tr>
 <tr><td class="n">60</td><td class="name">于川江</td><td>技术支持部部长</td><td class="c"><label><input type="checkbox" data-key="62" aria-label="于川江 出席"></label></td></tr>
