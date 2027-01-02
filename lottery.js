@@ -49,9 +49,12 @@ if(!tier){ // 总入口：列出各奖项已抽出的人
     document.querySelectorAll('#prizes section').forEach(function(a){
       var t=+a.dataset.t,L=mine(t),ul=a.querySelector('ul'),k=a.querySelector('a'),fin=s.done.indexOf(t)>=0;
       if(fin)k.removeAttribute('href');else k.href='lottery'+t+'.html';
-      a.querySelector('em').textContent=(!L.length?'':here?'已抽出 '+L.filter(function(x){return here[x.id]}).length+' 位（到场）':'已抽出 '+L.length+' 位')+(fin?(L.length?' · ':'')+'已完成':'');
-      ul.textContent='';ul.className=L.length>8?'many':'';
+      a.querySelector('em').textContent=(!L.length?'':here?'已抽出 '+L.filter(function(x){return here[x.id]}).length+' 位到场嘉宾':'已抽出 '+L.length+' 位')+(fin?(L.length?' · ':'')+'已完成':'');
+      var top=ul.scrollTop;ul.textContent='';ul.style.fontSize='';ul.className=L.length>8?'many':'';
       L.forEach(function(x){var li=document.createElement('li');put(li,x);ul.appendChild(li)});
+      // 人多时缩小字号，让全部名字都看得到；缩到最小还放不下才滚动
+      for(var z=2.7;L.length>8&&ul.scrollHeight>ul.clientHeight&&z>1.5;){z-=.1;ul.style.fontSize='calc(var(--u)*'+z.toFixed(1)+')'}
+      ul.scrollTop=top;
     });
   };
   clearing(function(){return s.drawn.length||s.done.length},function(){s.drawn=[];s.done=[];save();home()});
