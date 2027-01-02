@@ -113,6 +113,7 @@ $('finish').addEventListener('click',function(){
   $('sum').textContent=n?'已抽出 '+n+' 位。':'还没有抽出任何人。';$('fin').showModal();
 });
 $('back').addEventListener('click',function(){$('fin').close()});
+$('tohome').addEventListener('click',function(){location.replace('lottery.html')}); // 只回总页，不锁定
 $('lock').addEventListener('click',function(){load();s.done.push(tier);save();location.replace('lottery.html')});
 load();win(mine(tier)[0]);refresh();
 })();
