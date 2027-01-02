@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>幸运抽奖 · 2026年度总结暨迎接新年活动</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:2vh;padding:3vh 16px 2vh;background:#8f1512;color:#fff;font:16px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-align:center}
+header p{margin:0;font-size:clamp(14px,2.4vh,26px);color:#f6dcae}
+h1{margin:0;font-size:clamp(28px,6vh,64px);line-height:1.2;color:#ffd98a}
+#num{flex:1;display:flex;align-items:center;justify-content:center;gap:.12em;font-size:min(46vh,42vw);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#num span{width:.86em;padding:.08em 0;border-radius:.1em;background:#fff8ea;color:#a3201c}
+#num.done span{background:#ffd98a;color:#8f1512}
+button{font:inherit;cursor:pointer}
+#go{min-width:min(340px,80vw);padding:.35em 1em;font-size:clamp(26px,5vh,48px);font-weight:700;border:0;border-radius:999px;background:#ffd98a;color:#8f1512}
+#go:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#hist{min-height:2.2em;max-width:1100px;font-size:clamp(18px,3.4vh,34px);line-height:1.35}
+#hist b{display:inline-block;margin:0 .25em;font-variant-numeric:tabular-nums}
+footer{display:flex;gap:8px 18px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px;color:#f6dcae}
+footer input{width:58px;font:inherit;text-align:center;padding:4px;border:1px solid #f6dcae80;border-radius:6px;background:transparent;color:#fff}
+footer button{padding:5px 14px;border:1px solid #f6dcae80;border-radius:6px;background:transparent;color:#f6dcae}
+dialog{border:0;border-radius:12px;padding:24px;width:min(360px,90vw);font-size:18px;color:#2b2320}
+dialog::backdrop{background:#000a}
+dialog p{margin:0 0 18px}
+dialog div{display:flex;gap:10px}
+dialog button{flex:1;height:46px;border-radius:8px;border:1px solid #a3201c;background:#fff;color:#a3201c}
+dialog #no{background:#a3201c;color:#fff}
+</style>
+</head>
+<body>
+<header><p>美国华盛顿地区同乡会联合会 2026年度总结暨迎接新年活动</p><h1>幸运抽奖</h1></header>
+<div id="num" role="status"><span>-</span><span>-</span></div>
+<button id="go" type="button">开始</button>
+<div id="hist"></div>
+<footer>
+<label>号码范围 <input id="lo" type="number" min="0" max="99" inputmode="numeric" aria-label="最小号码"></label>
+<label>到 <input id="hi" type="number" min="0" max="99" inputmode="numeric" aria-label="最大号码"></label>
+<span id="left"></span>
+<button id="reset" type="button">清空重来</button>
+</footer>
+<dialog id="ask"><p>清空已抽出的号码，重新开始吗？</p><div><button type="button" id="no" autofocus>保留</button><button type="button" id="yes">清空</button></div></dialog>
+<script>
+(function(){
+var KEY='cccaa-2026-party-lottery',ROLL=3000;
+var $=function(i){return document.getElementById(i)},d=$('num').children;
+var s={lo:1,hi:99,drawn:[]},rolling=false;
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.drawn)&&v.lo<=v.hi)s=v}catch(e){}}
+load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function two(n){return (n<10?'0':'')+n}
+function show(t){d[0].textContent=t[0];d[1].textContent=t[1]}
+function rnd(n){ // 0 到 n-1，每个机会相等
+  var a=new Uint32Array(1),m=Math.floor(4294967296/n)*n;
+  do{crypto.getRandomValues(a)}while(a[0]>=m);
+  return a[0]%n;
+}
+function pool(){var p=[];for(var i=s.lo;i<=s.hi;i++)if(s.drawn.indexOf(i)<0)p.push(i);return p}
+function ui(){
+  var n=pool().length,h=$('hist');
+  h.textContent=s.drawn.length?'已抽出：':'';
+  s.drawn.forEach(function(x){var b=document.createElement('b');b.textContent=two(x);h.appendChild(b)});
+  $('left').textContent='还剩 '+n+' 个号码';
+  $('lo').value=s.lo;$('hi').value=s.hi;
+  $('go').disabled=rolling||!n;$('go').textContent=rolling?'抽奖中…':n?'开始':'已抽完';
+  $('lo').disabled=$('hi').disabled=$('reset').disabled=rolling;
+}
+$('go').addEventListener('click',function(){
+  if(rolling)return;
+  load(); // 另一个窗口抽过的号码也不再抽
+  var p=pool();if(!p.length)return ui();
+  var win=p[rnd(p.length)],end=Date.now()+ROLL;
+  rolling=true;$('num').className='';$('num').setAttribute('aria-live','off');ui();
+  (function tick(){
+    var left=end-Date.now();
+    if(left>0){show(two(p[rnd(p.length)]));setTimeout(tick,left>900?60:160);return}
+    rolling=false;s.drawn.push(win);save();
+    $('num').setAttribute('aria-live','polite');show(two(win));$('num').className='done';ui();$('go').focus();
+  })();
+});
+function range(){
+  var a=parseInt($('lo').value,10),b=parseInt($('hi').value,10);
+  if(a>=0&&b<=99&&a<=b){s.lo=a;s.hi=b;save()}
+  ui();
+}
+$('lo').addEventListener('change',range);$('hi').addEventListener('change',range);
+$('reset').addEventListener('click',function(){if(s.drawn.length)$('ask').showModal()});
+$('no').addEventListener('click',function(){$('ask').close()});
+$('yes').addEventListener('click',function(){$('ask').close();s.drawn=[];save();show('--');$('num').className='';ui()});
+if(s.drawn.length){show(two(s.drawn[s.drawn.length-1]));$('num').className='done'}
+ui();
+})();
+</script>
+</body>
+</html>
