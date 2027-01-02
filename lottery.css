@@ -1,0 +1,39 @@
+/* 16:9 画面，随窗口缩放；--u 是画面高度的 1% */
+:root{--u:min(1vh,.5625vw)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden;background:#5c0c0a;color:#fff;font:calc(var(--u)*2.4)/1.4 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-align:center}
+main{width:calc(var(--u)*177.7778);height:calc(var(--u)*100);padding:calc(var(--u)*3.5) calc(var(--u)*6) calc(var(--u)*2.5);display:flex;flex-direction:column;align-items:center;background:#8f1512}
+.org{margin:0;font-size:calc(var(--u)*2.8);color:#f6dcae}
+h1{margin:0;font-size:calc(var(--u)*8);line-height:1.25;color:#ffd98a}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:calc(var(--u)*.4) solid #fff;outline-offset:calc(var(--u)*.4)}
+#num{display:flex;gap:calc(var(--u)*3);margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*33);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#num span{width:.84em;padding:.06em 0;border-radius:.09em;background:#fff8ea;color:#a3201c}
+#num.done span{background:#ffd98a;color:#8f1512}
+#win{height:calc(var(--u)*16.5);margin-top:calc(var(--u)*1);font-size:calc(var(--u)*9);font-weight:800;line-height:1.2;white-space:nowrap}
+#win small{display:block;font-size:calc(var(--u)*3.2);font-weight:400;line-height:1.5;color:#f6dcae}
+#go{min-width:calc(var(--u)*32);height:calc(var(--u)*9);font-size:calc(var(--u)*4.8);font-weight:700;border:0;border-radius:999px;background:#ffd98a;color:#8f1512}
+#go:disabled{opacity:.55;cursor:default}
+#err{margin:calc(var(--u)*1) 0 0;padding:.3em 1em;border-radius:.4em;background:#fff0c2;color:#5a3b00}
+#hist{flex:1;min-height:0;width:100%;margin-top:calc(var(--u)*1.2);overflow:auto;font-size:calc(var(--u)*2.8)}
+#hist b{display:inline-block;margin:0 .5em;font-variant-numeric:tabular-nums}
+footer{display:flex;gap:calc(var(--u)*3);align-items:center;justify-content:center;font-size:calc(var(--u)*2);color:#f6dcae}
+footer label{display:flex;gap:.5em;align-items:center;cursor:pointer}
+footer input{width:1.2em;height:1.2em;margin:0}
+footer button,footer a{padding:.25em 1em;border:1px solid #f6dcae80;border-radius:.4em;background:transparent;color:#f6dcae;text-decoration:none}
+/* 总入口 */
+#prizes{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*4);margin:calc(var(--u)*4) 0 calc(var(--u)*3)}
+#prizes a{display:flex;flex-direction:column;min-height:0;padding:calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*2);border-radius:calc(var(--u)*2.5);background:#fff8ea;color:#8f1512;text-decoration:none}
+#prizes a:hover{background:#ffd98a}
+#prizes strong{font-size:calc(var(--u)*10);line-height:1.2}
+#prizes em{font-style:normal;font-size:calc(var(--u)*2.8);color:#7a5a3a}
+#prizes ul{flex:1;min-height:0;overflow:auto;list-style:none;margin:calc(var(--u)*2) 0 0;padding:0;font-size:calc(var(--u)*3.4);font-weight:700;line-height:1.5;color:#2b2320}
+#prizes ul.many{columns:2;column-gap:0;font-size:calc(var(--u)*2.7)}
+dialog{border:0;border-radius:12px;padding:24px;width:min(380px,90vw);font-size:18px;color:#2b2320}
+dialog::backdrop{background:#000a}
+dialog p{margin:0 0 18px}
+dialog div{display:flex;gap:10px}
+dialog button{flex:1;height:46px;border-radius:8px;border:1px solid #a3201c;background:#fff;color:#a3201c}
+dialog #no{background:#a3201c;color:#fff}
