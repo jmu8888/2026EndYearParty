@@ -15,12 +15,12 @@ function get(url,o){
   return fetch(url,Object.assign({cache:'no-store',signal:ac.signal},o)).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).finally(function(){clearTimeout(t)});
 }
 function loadYes(){return get(API+'attendance?select=*',{headers:{apikey:PUB}}).then(function(t){var d=JSON.parse(t),y={},h={};d.forEach(function(x){if(x.present)y[x.id]=1;if(x.arrived)h[x.id]=1});yes=y;here=d.length&&'arrived' in d[0]?h:null})}
-// 管理页设定的名额，按到场的中奖人计算；空是不限。记住上次读到的，断网时照用
-var QK='cccaa-2026-party-quota',quota={};
-try{quota=JSON.parse(localStorage.getItem(QK))||{}}catch(e){}
+// 管理页设定的名额，按到场的中奖人计算；没填的用默认名额 DEF（admin.html 里也有一份，要一起改）。记住上次读到的，断网时照用
+var QK='cccaa-2026-party-quota2',DEF={1:3,2:6,3:12},quota=DEF;
+try{quota=JSON.parse(localStorage.getItem(QK))||DEF}catch(e){}
 function loadQuota(){return get(API+'settings?select=*',{headers:{apikey:PUB}}).then(function(t){
   var d=JSON.parse(t)[0];if(!d||!('q1' in d))return;
-  quota={1:d.q1,2:d.q2,3:d.q3};try{localStorage.setItem(QK,JSON.stringify(quota))}catch(e){}
+  quota={};[1,2,3].forEach(function(t){var v=d['q'+t];quota[t]=v===null?DEF[t]:v});try{localStorage.setItem(QK,JSON.stringify(quota))}catch(e){}
 }).catch(function(){})}
 function limited(t){return typeof quota[t]==='number'}
 function got(t){var L=mine(t);return here?L.filter(function(x){return here[x.id]}).length:L.length}

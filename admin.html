@@ -40,7 +40,7 @@ a{color:#a3201c}
 <select id="mode"><option value="all">All</option><option value="present" selected>确认</option><option value="arrived">签到</option></select>
 <small>All：两栏都显示。确认：隐藏签到栏。签到：隐藏确认栏。</small></label>
 <fieldset><legend>抽奖名额</legend>
-<small>只能填数字，留空表示不限。按到场的中奖人计算，抽满自动停止。</small>
+<small>只能填数字，留空就用默认名额：3、6、12。按到场的中奖人计算，抽满自动停止。</small>
 <div class="row">
 <label>一等奖<input id="q1" inputmode="numeric" maxlength="3" autocomplete="off"></label>
 <label>二等奖<input id="q2" inputmode="numeric" maxlength="3" autocomplete="off"></label>
@@ -55,7 +55,7 @@ a{color:#a3201c}
 (function(){
 // 密码由数据库核对，不在这里；登录后只留在这一页的内存里，刷新就要重新登录。
 var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-';
-var $=function(i){return document.getElementById(i)},who=null,Q=['q1','q2','q3'];
+var $=function(i){return document.getElementById(i)},who=null,Q=['q1','q2','q3'],DEF={q1:3,q2:6,q3:12}; // 默认名额，lottery.js 里也有一份
 function api(path,body){
   var ac=new AbortController(),t=setTimeout(function(){ac.abort()},15000);
   return fetch(API+path,{method:body?'POST':'GET',cache:'no-store',signal:ac.signal,headers:{apikey:PUB,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})
@@ -69,7 +69,7 @@ $('login').addEventListener('submit',function(e){
   api('rpc/admin_save',w).then(function(ok){
     if(ok!==true){msg('用户名或密码不对。');return}
     return api('settings?select=*').then(function(d){
-      $('mode').value=d[0].view_mode;Q.forEach(function(q){$(q).value=d[0][q]===null?'':d[0][q]});
+      $('mode').value=d[0].view_mode;Q.forEach(function(q){$(q).value=d[0][q]===null?DEF[q]:d[0][q]});
       who=w;$('pwd').value='';f.hidden=true;$('set').hidden=false;$('mode').focus();
     });
   }).catch(fail).then(function(){busy(f,false)});
@@ -80,7 +80,7 @@ Q.forEach(function(q){$(q).addEventListener('input',function(e){
 });$(q).addEventListener('compositionend',function(){this.value=this.value.normalize('NFKC').replace(/\D/g,'')})});
 $('set').addEventListener('submit',function(e){
   e.preventDefault();var f=this,v={view_mode:$('mode').value};busy(f,true);msg('');
-  Q.forEach(function(q){var t=$(q).value.replace(/\D/g,'');v[q]=t===''?null:+t;$(q).value=t===''?'':+t});
+  Q.forEach(function(q){var t=$(q).value.replace(/\D/g,'');v[q]=t===''?DEF[q]:+t;$(q).value=v[q]});
   api('rpc/admin_save',{usr:who.usr,pwd:who.pwd,v:v}).then(function(ok){
     if(ok===true)msg('已保存。打开着的网页约 8 秒后更新。',true);else msg('没有保存：密码已更改，请刷新后重新登录。');
   }).catch(function(e){msg('没有保存，请再试一次。')}).then(function(){busy(f,false)});
