@@ -14,6 +14,15 @@ function clearing(has,done){
   $('yes').addEventListener('click',function(){$('ask').close();load();done();save()});
 }
 
+// 同一时刻只有最后打开的那个页面能用，其余的立即停用
+var LIVE='cccaa-2026-party-lottery-live',me=Date.now()+'-'+Math.random(),off=false;
+function claim(){try{localStorage.setItem(LIVE,me)}catch(e){}}
+function stop(){off=true;if($('ask').open)$('ask').close();$('off').hidden=false}
+addEventListener('storage',function(e){if(e.key===LIVE&&e.newValue&&e.newValue!==me)stop()});
+addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
+$('here').addEventListener('click',function(){location.reload()});
+claim();
+
 if(!tier){ // 总入口：列出各奖项已抽出的人
   var home=function(){
     load();
@@ -25,7 +34,7 @@ if(!tier){ // 总入口：列出各奖项已抽出的人
     });
   };
   clearing(function(){return s.drawn.length},function(){s.drawn=[];save();home()});
-  addEventListener('pageshow',home);addEventListener('storage',home);home();
+  home();
   return;
 }
 
@@ -66,7 +75,7 @@ function ui(){
   $('only').checked=s.only;
   $('go').disabled=rolling||busy||(!wait&&!n);
   $('go').textContent=rolling?'抽奖中…':wait?(busy?'读取名单…':'重新读取名单'):n?'开始':'已抽完';
-  $('only').disabled=$('reset').disabled=rolling||busy;
+  $('only').disabled=$('reset').disabled=$('finish').disabled=rolling||busy;
 }
 // 每次抽奖前更新名单；更新不了就用上一次读到的
 function refresh(){
@@ -77,22 +86,23 @@ function refresh(){
   });
 }
 $('go').addEventListener('click',function(){
-  if(rolling||busy)return;
+  if(rolling||busy||off)return;
   load();
   var had=guests.length&&(!s.only||yes);
   refresh().then(function(){
-    var p=pool();if(!had||!p.length)return;
+    var p=pool();if(off||!had||!p.length)return;
     var w=Object.assign({tier:tier},p[rnd(p.length)]),end=Date.now()+ROLL;
     rolling=true;win(null);ui();
     (function tick(){
+      if(off)return; // 停用时还没抽出结果，不记录
       var left=end-Date.now();
       if(left>0){show(two(p[rnd(p.length)].n));setTimeout(tick,left>900?60:160);return}
-      rolling=false;s.drawn.push(w);save();win(w);ui();$('go').focus();
+      rolling=false;load();s.drawn.push(w);save();win(w);ui();$('go').focus();
     })();
   });
 });
 $('only').addEventListener('change',function(){load();s.only=$('only').checked;save();refresh()});
 clearing(function(){return mine(tier).length},function(){s.drawn=s.drawn.filter(function(x){return x.tier!==tier});win(null);ui()});
-addEventListener('pageshow',function(e){if(e.persisted&&!rolling){load();win(mine(tier)[0]);refresh()}});
+$('finish').addEventListener('click',function(){location.replace('lottery.html')});
 load();win(mine(tier)[0]);refresh();
 })();

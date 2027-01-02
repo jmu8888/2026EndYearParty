@@ -22,7 +22,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:calc(var(--u)*.
 footer{display:flex;gap:calc(var(--u)*3);align-items:center;justify-content:center;font-size:calc(var(--u)*2);color:#f6dcae}
 footer label{display:flex;gap:.5em;align-items:center;cursor:pointer}
 footer input{width:1.2em;height:1.2em;margin:0}
-footer button,footer a{padding:.25em 1em;border:1px solid #f6dcae80;border-radius:.4em;background:transparent;color:#f6dcae;text-decoration:none}
+footer button{padding:.25em 1em;border:1px solid #f6dcae80;border-radius:.4em;background:transparent}
+footer #finish{padding:.3em 2em;background:#ffd98a;border-color:#ffd98a;color:#8f1512;font-size:1.25em;font-weight:700}
+footer button:disabled{opacity:.5;cursor:default}
+#off{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*4);background:#5c0c0a;font-size:calc(var(--u)*4.5)}
+#off p{margin:0}
+#off button{padding:.4em 1.4em;border:0;border-radius:999px;background:#ffd98a;color:#8f1512;font-weight:700}
 /* 总入口 */
 #prizes{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*4);margin:calc(var(--u)*4) 0 calc(var(--u)*3)}
 #prizes section{display:flex;flex-direction:column;min-height:0;padding:calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*2);border-radius:calc(var(--u)*2.5);background:#fff8ea;color:#8f1512}
