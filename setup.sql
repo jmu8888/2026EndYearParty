@@ -52,3 +52,9 @@ end $$;
 revoke execute on function public.admin_save(text, text, jsonb) from public;
 grant execute on function public.admin_save(text, text, jsonb) to anon;
 notify pgrst, 'reload schema';
+
+-- 加“确认缺席”栏；可以重复运行
+alter table public.attendance add column if not exists absent boolean not null default false;
+grant update (absent) on public.attendance to anon;
+update public.attendance set absent = true, present = false where id in (24, 53, 55, 72);
+notify pgrst, 'reload schema';

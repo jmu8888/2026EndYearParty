@@ -43,7 +43,8 @@ td.c{padding:0}
 td.c label{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer}
 td.c input{width:22px;height:22px;accent-color:#1f7a3d;cursor:pointer}
 tr.on td{background:#e9f5ec}
-body:not(.signin) .s,.nop .p{display:none}
+body:not(.signin) .s,body:not(.abs) .a,.nop .p,.nop .a,.abs td.p small{display:none}
+td.a input{accent-color:#6b5d56}
 td.s input{accent-color:#a3201c}
 tr.no td{color:#8a7d75;background:#f4f1ed}
 td.c small{display:block;font-size:11px;line-height:1.1}
@@ -59,7 +60,8 @@ dialog #keep{background:#a3201c;color:#fff}
 .adm{text-align:center;font-size:14px}
 .adm a{color:#6b5d56}
 #none{text-align:center;padding:40px 0;color:#6b5d56}
-@media(max-width:600px){.groups{display:grid;grid-template-columns:repeat(4,1fr)}.groups button{height:40px;white-space:normal;line-height:1.15}.count b{font-size:26px}th,td{padding:7px 6px;font-size:15px}.n{width:44px}.name{width:88px}.c{width:62px}.signin th,.signin td{padding:7px 4px}.signin td.c{padding:0}.signin .n{width:34px}.signin .name{width:72px}.signin .c{width:46px}.bar input[type=search]{flex:1;width:auto;min-width:100%}.show{width:100%;gap:0 12px}.show label{gap:4px;font-size:15px}.count{width:100%;font-size:16px}.count b{margin:0 1px}}
+@media(max-width:600px){.groups{display:grid;grid-template-columns:repeat(4,1fr)}.groups button{height:40px;white-space:normal;line-height:1.15}.count b{font-size:26px}th,td{padding:7px 6px;font-size:15px}.n{width:44px}.name{width:88px}.c{width:62px}.signin th,.signin td{padding:7px 4px}.signin td.c{padding:0}.signin .n{width:34px}.signin .name{width:72px}.signin .c{width:46px}.abs th,.abs td{padding:7px 4px}.abs td.c{padding:0}.abs .n{width:34px}.abs .name{width:72px}.abs .c{width:46px}.bar input[type=search]{flex:1;width:auto;min-width:100%}.show{width:100%;gap:0 12px}.show label{gap:4px;font-size:15px}.count{width:100%;font-size:16px}.count b{margin:0 1px}}
+@media(max-width:360px){.abs.signin:not(.nop) .c{width:38px}.abs.signin:not(.nop) .n{width:30px}.abs.signin:not(.nop) .name{width:64px}.abs th.c{font-size:13px}}
 @media print{.bar{position:static;background:none;color:#000}.bar input,.bar label,.groups{display:none}body{background:#fff}tr{break-inside:avoid}}
 </style>
 </head>
@@ -73,7 +75,7 @@ dialog #keep{background:#a3201c;color:#fff}
 <div class="show" role="radiogroup" aria-label="显示哪些人"><label><input type="radio" name="show" value="" checked>All</label><label><input type="radio" name="show" value="on"><span id="onlyt">确认出席</span></label><label id="absentl"><input type="radio" name="show" value="no">确认缺席</label><label id="openl"><input type="radio" name="show" value="open">未定</label></div>
 </div></div>
 <div id="warn" role="status" hidden></div>
-<!-- 确认缺席的人：在 <tr> 上加 class="no"，确认出席就不能勾。 -->
+<!-- 确认缺席以数据库的 absent 栏为准；<tr class="no"> 只在数据库还没有这一栏时使用。 -->
 <!-- data-key 是数据库里的编号，和显示的序号无关。改名单时不要改动或重复使用已有编号；95 到 105 已用过，新增的人用 106 到 200。 -->
 <main>
 <section><h2><span>一、历届会长/理事长</span><span class="sc"></span></h2>
@@ -194,18 +196,20 @@ dialog #keep{background:#a3201c;color:#fff}
 <p id="none" hidden>没有符合条件的人。</p>
 <p class="adm"><a href="admin.html">管理</a></p>
 </main>
-<dialog id="ask" aria-labelledby="askt"><p id="askt">确定取消 <b id="who"></b> 的<span id="what"></span>吗？</p>
+<dialog id="ask" aria-labelledby="askt"><p id="askt"><span id="pre"></span><b id="who"></b><span id="what"></span></p>
 <div><button type="button" id="keep" autofocus>保留</button><button type="button" id="undo">取消出席</button></div></dialog>
 <script>
 (function(){
 // 这两个值本来就是公开的；访客能做什么由数据库的权限规则决定。
 var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-',POLL=8000;
-// “签到”栏由这里加到每一行，和确认出席用同一个编号；数据库里还没有 arrived 栏时不显示
-document.querySelectorAll('thead tr').forEach(function(r){var h=document.createElement('th');h.className='c s';h.textContent='签到';r.cells[3].classList.add('p');r.appendChild(h)});
+// “确认缺席”“签到”两栏由这里加到每一行，和确认出席用同一个编号；数据库里还没有 absent、arrived 栏时不显示
+document.querySelectorAll('thead tr').forEach(function(r){r.cells[3].classList.add('p');[['a','确认缺席'],['s','签到']].forEach(function(x){var h=document.createElement('th');h.className='c '+x[0];h.textContent=x[1];r.appendChild(h)})});
 document.querySelectorAll('tbody tr').forEach(function(r){
   r.cells[3].classList.add('p');
-  var d=r.cells[3].cloneNode(true),b=d.querySelector('input');
-  d.className='c s';b.dataset.f='arrived';b.setAttribute('aria-label',r.cells[1].textContent+' 签到');r.appendChild(d);
+  [['a','absent',' 确认缺席'],['s','arrived',' 签到']].forEach(function(x){
+    var d=r.cells[3].cloneNode(true),b=d.querySelector('input');
+    d.className='c '+x[0];b.dataset.f=x[1];b.setAttribute('aria-label',r.cells[1].textContent+x[2]);r.appendChild(d);
+  });
   if(r.className==='no'){var t=document.createElement('small');t.textContent='确认缺席';r.cells[3].firstChild.appendChild(t)}
 });
 // 管理页设定显示哪一栏：all 两栏，present 只有确认出席，arrived 只有签到。记住上次的设定，打开时不闪动
@@ -245,17 +249,20 @@ function pull(){
     if(n!==epoch)return; // 读取期间本页有新的勾选，丢弃这次旧数据
     var s={};d.forEach(function(x){s[x.id]=x});
     view(!!d.length&&'arrived' in d[0]);
+    var abs=!!d.length&&'absent' in d[0];document.body.classList.toggle('abs',abs);
+    if(abs)boxes.forEach(function(b){if(!b.dataset.f){var x=s[b.dataset.key];b.closest('tr').classList.toggle('no',!!x&&x.absent)}});
     boxes.forEach(function(b){var x=s[b.dataset.key];b.checked=!no(b)&&!!x&&x[field(b)]===true});
     if(netWarn)msg('');
     ready=true;ui();render();
   }).catch(function(){if(!warn.hidden&&!netWarn)return;msg(ready?'暂时连不上数据库，显示的可能不是最新人数。':'连不上数据库，暂时无法显示出席情况。',true)});
 }
 function push(b){
-  var row=b.closest('tr'),want=b.checked,v={};v[field(b)]=want;
+  var row=b.closest('tr'),want=b.checked,v={},p=row.querySelector('input'),had=p.checked,gone=field(b)==='absent';v[field(b)]=want;
+  if(gone){row.classList.toggle('no',want);if(want)v.present=p.checked=false} // 出席和缺席二选一
   writes++;epoch++;row.classList.add('busy');ui();render();
   api('attendance?id=eq.'+b.dataset.key+'&select=id',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(v)})
   .then(function(d){if(d.length!==1)throw new Error('missing');msg('')})
-  .catch(function(){b.checked=!want;msg('刚才的勾选没有保存，请再试一次。')})
+  .catch(function(){b.checked=!want;if(gone){row.classList.toggle('no',!want);p.checked=had}msg('刚才的勾选没有保存，请再试一次。')})
   .then(function(){writes--;epoch++;row.classList.remove('busy');ui();render();if(!writes)pull()});
 }
 function render(){
@@ -284,15 +291,17 @@ function render(){
 }
 var ask=document.getElementById('ask'),asking=null;
 boxes.forEach(function(b){b.addEventListener('change',function(){
-  if(b.checked)return push(b);
-  b.checked=true; // 取消勾选前先确认，防止误点
-  var name=b.closest('tr').cells[1].textContent,s=field(b)==='arrived';
-  if(!ask.showModal){if(confirm('确定取消 '+name+' 的'+(s?'签到':'出席确认')+'吗？')){b.checked=false;push(b)}return}
-  asking=b;document.getElementById('who').textContent=name;
-  document.getElementById('what').textContent=s?'签到':'出席确认';document.getElementById('undo').textContent=s?'取消签到':'取消出席';ask.showModal();
+  var row=b.closest('tr'),f=field(b),swap=f==='absent'&&b.checked&&row.querySelector('input').checked;
+  if(b.checked&&!swap)return push(b);
+  b.checked=!b.checked; // 取消勾选，或把已确认出席的人改为缺席，都先确认，防止误点
+  var W={present:['出席确认','取消出席'],absent:['缺席确认','取消缺席'],arrived:['签到','取消签到']}[f];
+  var x=swap?['',' 已确认出席，改为确认缺席吗？','改为缺席']:['确定取消 ',' 的'+W[0]+'吗？',W[1]],name=row.cells[1].textContent;
+  if(!ask.showModal){if(confirm(x[0]+name+x[1])){b.checked=!b.checked;push(b)}return}
+  asking=b;document.getElementById('pre').textContent=x[0];document.getElementById('who').textContent=name;
+  document.getElementById('what').textContent=x[1];document.getElementById('undo').textContent=x[2];ask.showModal();
 })});
 document.getElementById('keep').addEventListener('click',function(){ask.close()});
-document.getElementById('undo').addEventListener('click',function(){var b=asking;ask.close();if(b){b.checked=false;push(b)}});
+document.getElementById('undo').addEventListener('click',function(){var b=asking;ask.close();if(b){b.checked=!b.checked;push(b)}});
 ask.addEventListener('close',function(){asking=null});
 tabs.forEach(function(g){g.addEventListener('click',function(){
   group=+g.dataset.g;

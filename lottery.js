@@ -10,12 +10,12 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function two(n){return (n<10?'0':'')+n}
 function mine(t){return s.drawn.filter(function(x){return x.tier===t}).reverse()}
 // 出席网页上已签到的人。没读到时是 null，不注明未到场
-var here=null;
+var here=null,gone=null; // gone 是确认缺席的人
 function get(url,o){
   var ac=new AbortController(),t=setTimeout(function(){ac.abort()},8000);
   return fetch(url,Object.assign({cache:'no-store',signal:ac.signal},o)).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).finally(function(){clearTimeout(t)});
 }
-function loadHere(){return get(API+'attendance?select=*',{headers:{apikey:PUB}}).then(function(t){var d=JSON.parse(t),h={};d.forEach(function(x){if(x.arrived)h[x.id]=1});here=d.length&&'arrived' in d[0]?h:null})}
+function loadHere(){return get(API+'attendance?select=*',{headers:{apikey:PUB}}).then(function(t){var d=JSON.parse(t),h={},a={};d.forEach(function(x){if(x.arrived)h[x.id]=1;if(x.absent)a[x.id]=1});gone=d.length&&'absent' in d[0]?a:null;here=d.length&&'arrived' in d[0]?h:null})}
 // 管理页设定的名额，按到场的中奖人计算；没填的用默认名额 DEF（admin.html 里也有一份，要一起改）。记住上次读到的，断网时照用
 var QK='cccaa-2026-party-quota2',DEF={1:3,2:6,3:12},quota=DEF;
 try{quota=JSON.parse(localStorage.getItem(QK))||DEF}catch(e){}
@@ -93,10 +93,10 @@ function loadGuests(){
     guests=L;
   });
 }
-// 不能出席的人（名单上 class="no"）不抽，除非当天签到了
+// 确认缺席的人不抽，除非当天签到了
 // 任何奖项抽过的人和号码都不再抽，名单中途改了序号也一样
 function pool(){return guests.filter(function(g){
-  return (s.arr||g.no?here&&here[g.id]:true)&&!s.drawn.some(function(x){return x.id===g.id||x.n===g.n});
+  return (s.arr||(gone?gone[g.id]:g.no)?here&&here[g.id]:true)&&!s.drawn.some(function(x){return x.id===g.id||x.n===g.n});
 })}
 function ui(){
   var n=pool().length,h=$('hist'),L=mine(tier),wait=!guests.length||(s.arr&&!here);
@@ -112,7 +112,7 @@ function label(){var w=mine(tier)[0],t=w?away(w):'';if($('away').textContent!==t
 // 每次抽奖前更新名单；更新不了就用上一次读到的
 function refresh(){
   busy=true;ui();
-  return Promise.all([loadGuests().catch(function(){}),s.arr||limited(tier)?loadHere().catch(function(){}):0,loadQuota()]).then(function(){
+  return Promise.all([loadGuests().catch(function(){}),s.arr||limited(tier)||gone?loadHere().catch(function(){}):0,loadQuota()]).then(function(){
     busy=false;
     err(!guests.length?'读不到出席名单，请检查网络后再试。':s.arr&&!here?'读不到签到，请检查网络后再试。':here===null&&tried?NOYES:'');label();ui();
   });
