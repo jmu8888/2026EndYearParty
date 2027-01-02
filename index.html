@@ -68,7 +68,7 @@ dialog #keep{background:#a3201c;color:#fff}
 <p class="ev"><b>2027年1月9日 星期六 5–8:30 PM</b><br>CCACC 美京华人活动中心<br><a href="https://www.google.com/maps/search/?api=1&amp;query=9318+Gaither+Road+Suite+215+Gaithersburg+MD+20877" target="_blank" rel="noopener">📍 9318 Gaither Road, Suite 215, Gaithersburg, MD 20877</a></p></header>
 <div class="bar"><div class="in">
 <nav class="groups" aria-label="组别"><button type="button" data-g="0" aria-pressed="true">全部</button><button type="button" data-g="1" aria-pressed="false">历届会长/<wbr>理事长</button><button type="button" data-g="2" aria-pressed="false">同乡会会长</button><button type="button" data-g="3" aria-pressed="false">执委会</button><button type="button" data-g="4" aria-pressed="false">摄影义工</button><button type="button" data-g="5" aria-pressed="false">技术支持</button><button type="button" data-g="6" aria-pressed="false">赞助单位</button></nav>
-<div class="count" aria-live="polite"><span class="p">确认出席 <b id="total">0</b> 人 · 确认缺席 <b id="absent">0</b> 人 / </span>共 94 人<span class="s"> · 签到 <b id="here">0</b> 人</span></div>
+<div class="count" aria-live="polite"><span class="p">确认出席 <b id="total">0</b> 人 · 确认缺席 <b id="absent">0</b> 人 · 未定 <b id="open">0</b> 人 / </span>共 94 人<span class="s"> · 签到 <b id="here">0</b> 人</span></div>
 <input type="search" id="q" placeholder="搜索姓名或身份" aria-label="搜索姓名或身份">
 <div class="show" role="radiogroup" aria-label="显示哪些人"><label><input type="radio" name="show" value="" checked>All</label><label><input type="radio" name="show" value="on"><span id="onlyt">确认出席</span></label><label id="absentl"><input type="radio" name="show" value="no">确认缺席</label><label id="openl"><input type="radio" name="show" value="open">未定</label></div>
 </div></div>
@@ -276,7 +276,9 @@ function render(){
     sec.querySelector('.sc').textContent=(nop?'':'确认 '+on)+(two?(nop?'':' · ')+'签到 '+came:'')+' / '+rows.length+' 人';
   });
   document.getElementById('total').textContent=total;
-  document.getElementById('absent').textContent=document.querySelectorAll('tr.no').length;
+  var gone=document.querySelectorAll('tr.no').length;
+  document.getElementById('absent').textContent=gone;
+  document.getElementById('open').textContent=ready?document.querySelectorAll('tbody tr').length-total-gone:'–'; // 没读到数据时不显示人数
   document.getElementById('here').textContent=here;
   document.getElementById('none').hidden=shown>0;
 }
