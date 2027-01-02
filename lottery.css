@@ -38,6 +38,7 @@ footer button:disabled{opacity:.5;cursor:default}
 #prizes a{display:block;border-radius:calc(var(--u)*1.5);text-decoration:none}
 #prizes a:hover{background:#ffd98a}
 #prizes a:focus-visible{outline-color:#a3201c}
+#prizes strong{font-size:calc(var(--u)*3.6);line-height:1.4}
 #prizes em{min-height:1.4em;font-style:normal;font-size:calc(var(--u)*2.8);color:#7a5a3a}
 #prizes ul{flex:1;min-height:0;overflow:auto;list-style:none;margin:calc(var(--u)*2) 0 0;padding:0;font-size:calc(var(--u)*3.4);font-weight:700;line-height:1.5;color:#2b2320}
 #prizes ul.many{display:grid;grid-template-columns:1fr 1fr;align-content:start;font-size:calc(var(--u)*2.7)}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>管理 · 2026年度总结暨迎接新年活动</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#faf7f2;color:#2b2320;font:17px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main{max-width:440px;margin:0 auto;padding:36px 16px}
+h1{margin:0 0 20px;font-size:24px;color:#a3201c}
+label{display:block;margin:0 0 16px;font-weight:600}
+input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;font-weight:400;border:1px solid #b9a99a;border-radius:8px;background:#fff;color:inherit}
+fieldset{margin:8px 0 20px;padding:0;border:0}
+legend{padding:0;font-weight:600;color:#a3201c}
+small{display:block;margin:2px 0 12px;font-size:14px;font-weight:400;color:#6b5d56}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.row label{margin:0}
+button{width:100%;height:48px;font:inherit;font-weight:600;border:1px solid #a3201c;border-radius:8px;background:#a3201c;color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#msg{margin:16px 0 0;min-height:1.5em;text-align:center}
+#msg.ok{color:#1f7a3d}
+#msg.bad{color:#a3201c}
+nav{display:flex;justify-content:space-between;margin-top:24px;font-size:15px}
+a{color:#a3201c}
+</style>
+</head>
+<body>
+<main>
+<h1>管理</h1>
+<form id="login">
+<label>用户名<input id="usr" autocomplete="username" autocapitalize="none" required></label>
+<label>密码<input id="pwd" type="password" autocomplete="current-password" required></label>
+<button type="submit">登录</button>
+</form>
+<form id="set" hidden>
+<label>出席网页显示
+<select id="mode"><option value="all">All</option><option value="present" selected>确认</option><option value="arrived">签到</option></select>
+<small>All：两栏都显示。确认：隐藏签到栏。签到：隐藏确认栏。</small></label>
+<fieldset><legend>抽奖名额</legend>
+<small>只能填数字，留空表示不限。按到场的中奖人计算，抽满自动停止。</small>
+<div class="row">
+<label>一等奖<input id="q1" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+<label>二等奖<input id="q2" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+<label>三等奖<input id="q3" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+</div></fieldset>
+<button type="submit">保存</button>
+</form>
+<p id="msg" role="status"></p>
+<nav><a href="index.html">出席网页</a><a href="lottery.html">抽奖总页</a></nav>
+</main>
+<script>
+(function(){
+// 密码由数据库核对，不在这里；登录后只留在这一页的内存里，刷新就要重新登录。
+var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-';
+var $=function(i){return document.getElementById(i)},who=null,Q=['q1','q2','q3'];
+function api(path,body){
+  var ac=new AbortController(),t=setTimeout(function(){ac.abort()},15000);
+  return fetch(API+path,{method:body?'POST':'GET',cache:'no-store',signal:ac.signal,headers:{apikey:PUB,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).finally(function(){clearTimeout(t)});
+}
+function msg(t,ok){$('msg').textContent=t;$('msg').className=ok?'ok':'bad'}
+function fail(e){msg(e.message==='404'?'数据库还没有设置好管理功能。':'连不上数据库，请再试一次。')}
+function busy(f,b){f.querySelector('button').disabled=b}
+$('login').addEventListener('submit',function(e){
+  e.preventDefault();var f=this,w={usr:$('usr').value.trim(),pwd:$('pwd').value};busy(f,true);msg('');
+  api('rpc/admin_save',w).then(function(ok){
+    if(ok!==true){msg('用户名或密码不对。');return}
+    return api('settings?select=*').then(function(d){
+      $('mode').value=d[0].view_mode;Q.forEach(function(q){$(q).value=d[0][q]===null?'':d[0][q]});
+      who=w;$('pwd').value='';f.hidden=true;$('set').hidden=false;$('mode').focus();
+    });
+  }).catch(fail).then(function(){busy(f,false)});
+});
+Q.forEach(function(q){$(q).addEventListener('input',function(e){
+  if(e.isComposing)return;
+  var v=this.value.normalize('NFKC').replace(/\D/g,'');if(v!==this.value)this.value=v;
+});$(q).addEventListener('compositionend',function(){this.value=this.value.normalize('NFKC').replace(/\D/g,'')})});
+$('set').addEventListener('submit',function(e){
+  e.preventDefault();var f=this,v={view_mode:$('mode').value};busy(f,true);msg('');
+  Q.forEach(function(q){var t=$(q).value.replace(/\D/g,'');v[q]=t===''?null:+t;$(q).value=t===''?'':+t});
+  api('rpc/admin_save',{usr:who.usr,pwd:who.pwd,v:v}).then(function(ok){
+    if(ok===true)msg('已保存。打开着的网页约 8 秒后更新。',true);else msg('没有保存：密码已更改，请刷新后重新登录。');
+  }).catch(function(e){msg('没有保存，请再试一次。')}).then(function(){busy(f,false)});
+});
+$('set').addEventListener('input',function(){msg('')});
+})();
+</script>
+</body>
+</html>

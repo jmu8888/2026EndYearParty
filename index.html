@@ -41,7 +41,7 @@ td.c{padding:0}
 td.c label{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer}
 td.c input{width:22px;height:22px;accent-color:#1f7a3d;cursor:pointer}
 tr.on td{background:#e9f5ec}
-body:not(.signin) .s{display:none}
+body:not(.signin) .s,.nop .p{display:none}
 td.s input{accent-color:#a3201c}
 tr.busy td.c{opacity:.45}
 dialog{border:0;border-radius:12px;padding:22px;width:min(340px,90vw);text-align:center;color:#2b2320}
@@ -50,6 +50,9 @@ dialog p{margin:0 0 18px;font-size:18px}
 dialog div{display:flex;gap:10px}
 dialog button{flex:1;height:44px;font:inherit;border-radius:8px;border:1px solid #a3201c;background:#fff;color:#a3201c;cursor:pointer}
 dialog #keep{background:#a3201c;color:#fff}
+@media print{.adm{display:none}}
+.adm{text-align:center;font-size:14px}
+.adm a{color:#6b5d56}
 #none{text-align:center;padding:40px 0;color:#6b5d56}
 @media(max-width:600px){.groups{display:grid;grid-template-columns:repeat(4,1fr)}.groups button{height:40px;white-space:normal;line-height:1.15}.count b{font-size:26px}th,td{padding:7px 6px;font-size:15px}.n{width:44px}.name{width:88px}.c{width:62px}.signin th,.signin td{padding:7px 4px}.signin td.c{padding:0}.signin .n{width:34px}.signin .name{width:72px}.signin .c{width:46px}.bar input[type=search]{flex:1;width:auto;min-width:120px}.count{width:100%}}
 @media print{.bar{position:static;background:none;color:#000}.bar input,.bar label,.groups{display:none}body{background:#fff}tr{break-inside:avoid}}
@@ -60,9 +63,9 @@ dialog #keep{background:#a3201c;color:#fff}
 <p class="ev"><b>2027年1月9日 星期六 5–8:30 PM</b><br>CCACC 美京华人活动中心<br><a href="https://www.google.com/maps/search/?api=1&amp;query=9318+Gaither+Road+Suite+215+Gaithersburg+MD+20877" target="_blank" rel="noopener">📍 9318 Gaither Road, Suite 215, Gaithersburg, MD 20877</a></p></header>
 <div class="bar"><div class="in">
 <nav class="groups" aria-label="组别"><button type="button" data-g="0" aria-pressed="true">全部</button><button type="button" data-g="1" aria-pressed="false">历届会长/<wbr>理事长</button><button type="button" data-g="2" aria-pressed="false">同乡会会长</button><button type="button" data-g="3" aria-pressed="false">执委会</button><button type="button" data-g="4" aria-pressed="false">摄影义工</button><button type="button" data-g="5" aria-pressed="false">技术支持</button><button type="button" data-g="6" aria-pressed="false">赞助单位</button></nav>
-<div class="count" aria-live="polite">确认出席 <b id="total">0</b> 人 / 共 94 人<span class="s"> · 签到 <b id="here">0</b> 人</span></div>
+<div class="count" aria-live="polite"><span class="p">确认出席 <b id="total">0</b> 人 / </span>共 94 人<span class="s"> · 签到 <b id="here">0</b> 人</span></div>
 <input type="search" id="q" placeholder="搜索姓名或身份" aria-label="搜索姓名或身份">
-<label><input type="checkbox" id="only">只看已确认</label>
+<label><input type="checkbox" id="only"><span id="onlyt">只看已确认</span></label>
 </div></div>
 <div id="warn" role="status" hidden></div>
 <!-- data-key 是数据库里的编号，和显示的序号无关。改名单时不要改动或重复使用已有编号；95 到 105 已用过，新增的人用 106 到 200。 -->
@@ -183,19 +186,29 @@ dialog #keep{background:#a3201c;color:#fff}
 <tr><td class="n">94</td><td class="name">潘瑛</td><td>黄金赞助商：盛达地产</td><td class="c"><label><input type="checkbox" data-key="97" aria-label="潘瑛 出席"></label></td></tr>
 </tbody></table></section>
 <p id="none" hidden>没有符合条件的人。</p>
+<p class="adm"><a href="admin.html">管理</a></p>
 </main>
 <dialog id="ask" aria-labelledby="askt"><p id="askt">确定取消 <b id="who"></b> 的<span id="what"></span>吗？</p>
 <div><button type="button" id="keep" autofocus>保留</button><button type="button" id="undo">取消出席</button></div></dialog>
 <script>
 (function(){
 // 这两个值本来就是公开的；访客能做什么由数据库的权限规则决定。
-var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/attendance',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-',POLL=8000;
+var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-',POLL=8000;
 // “签到”栏由这里加到每一行，和确认出席用同一个编号；数据库里还没有 arrived 栏时不显示
-document.querySelectorAll('thead tr').forEach(function(r){var h=document.createElement('th');h.className='c s';h.textContent='签到';r.appendChild(h)});
+document.querySelectorAll('thead tr').forEach(function(r){var h=document.createElement('th');h.className='c s';h.textContent='签到';r.cells[3].classList.add('p');r.appendChild(h)});
 document.querySelectorAll('tbody tr').forEach(function(r){
+  r.cells[3].classList.add('p');
   var d=r.cells[3].cloneNode(true),b=d.querySelector('input');
   d.className='c s';b.dataset.f='arrived';b.setAttribute('aria-label',r.cells[1].textContent+' 签到');r.appendChild(d);
 });
+// 管理页设定显示哪一栏：all 两栏，present 只有确认出席，arrived 只有签到。记住上次的设定，打开时不闪动
+var MODE='cccaa-2026-party-view',mode='';
+try{mode=localStorage.getItem(MODE)||''}catch(e){}
+function view(has){
+  var c=document.body.classList;
+  c.toggle('signin',has&&mode!=='present');c.toggle('nop',has&&mode==='arrived');
+  document.getElementById('onlyt').textContent=c.contains('nop')?'只看已签到':'只看已确认';
+}
 function field(b){return b.dataset.f||'present'}
 var boxes=[].slice.call(document.querySelectorAll('input[data-key]'));
 var q=document.getElementById('q'),only=document.getElementById('only'),warn=document.getElementById('warn');
@@ -216,10 +229,12 @@ function api(path,o){
 function pull(){
   if(writes)return;
   var n=epoch;
-  return api('?select=*').then(function(d){
+  return Promise.all([api('attendance?select=*'),api('settings?select=view_mode').catch(function(){})]).then(function(a){
+    var d=a[0],m=a[1]&&a[1][0]&&a[1][0].view_mode;
+    if(m){mode=m;try{localStorage.setItem(MODE,m)}catch(e){}}
     if(n!==epoch)return; // 读取期间本页有新的勾选，丢弃这次旧数据
     var s={};d.forEach(function(x){s[x.id]=x});
-    document.body.classList.toggle('signin',!!d.length&&'arrived' in d[0]);
+    view(!!d.length&&'arrived' in d[0]);
     boxes.forEach(function(b){var x=s[b.dataset.key];b.checked=!!x&&x[field(b)]===true});
     if(netWarn)msg('');
     ready=true;ui();render();
@@ -228,26 +243,27 @@ function pull(){
 function push(b){
   var row=b.closest('tr'),want=b.checked,v={};v[field(b)]=want;
   writes++;epoch++;row.classList.add('busy');ui();render();
-  api('?id=eq.'+b.dataset.key+'&select=id',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(v)})
+  api('attendance?id=eq.'+b.dataset.key+'&select=id',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(v)})
   .then(function(d){if(d.length!==1)throw new Error('missing');msg('')})
   .catch(function(){b.checked=!want;msg('刚才的勾选没有保存，请再试一次。')})
   .then(function(){writes--;epoch++;row.classList.remove('busy');ui();render();if(!writes)pull()});
 }
 function render(){
-  var t=q.value.trim().toLowerCase(),total=0,here=0,shown=0;
+  var t=q.value.trim().toLowerCase(),total=0,here=0,shown=0,cl=document.body.classList,two=cl.contains('signin'),nop=cl.contains('nop');
   document.querySelectorAll('section').forEach(function(sec,i){
     var on=0,came=0,vis=0,rows=sec.querySelectorAll('tbody tr');
     rows.forEach(function(r){
-      var c=r.querySelector('input').checked;
+      var c=r.querySelector('input').checked,h=r.querySelector('.s input').checked;
       if(c)on++;
-      if(r.querySelector('.s input').checked)came++;
+      if(h)came++;
+      if(nop)c=h;
       r.classList.toggle('on',c);
       r.hidden=(only.checked&&!c)||(t&&(r.cells[1].textContent+' '+r.cells[2].textContent).toLowerCase().indexOf(t)<0);
       if(!r.hidden)vis++;
     });
     if(group&&group!==i+1)vis=0;
     sec.hidden=!vis;total+=on;here+=came;shown+=vis;
-    sec.querySelector('.sc').textContent='确认 '+on+(document.body.classList.contains('signin')?' · 签到 '+came:'')+' / '+rows.length+' 人';
+    sec.querySelector('.sc').textContent=(nop?'':'确认 '+on)+(two?(nop?'':' · ')+'签到 '+came:'')+' / '+rows.length+' 人';
   });
   document.getElementById('total').textContent=total;
   document.getElementById('here').textContent=here;
