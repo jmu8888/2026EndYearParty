@@ -27,6 +27,7 @@ header .ev{margin-top:10px;color:#2b2320}
 .count b{font-size:32px;line-height:1;margin:0 4px;font-variant-numeric:tabular-nums}
 .bar input[type=search]{font:inherit;padding:6px 10px;border:0;border-radius:6px;width:170px}
 .bar label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.show{display:flex;gap:0 14px}
 .bar label input{width:18px;height:18px}
 #warn{background:#fff0c2;padding:10px 16px;text-align:center}
 section{margin:26px 0}
@@ -58,7 +59,7 @@ dialog #keep{background:#a3201c;color:#fff}
 .adm{text-align:center;font-size:14px}
 .adm a{color:#6b5d56}
 #none{text-align:center;padding:40px 0;color:#6b5d56}
-@media(max-width:600px){.groups{display:grid;grid-template-columns:repeat(4,1fr)}.groups button{height:40px;white-space:normal;line-height:1.15}.count b{font-size:26px}th,td{padding:7px 6px;font-size:15px}.n{width:44px}.name{width:88px}.c{width:62px}.signin th,.signin td{padding:7px 4px}.signin td.c{padding:0}.signin .n{width:34px}.signin .name{width:72px}.signin .c{width:46px}.bar input[type=search]{flex:1;width:auto;min-width:120px}.count{width:100%;font-size:16px}.count b{margin:0 1px}}
+@media(max-width:600px){.groups{display:grid;grid-template-columns:repeat(4,1fr)}.groups button{height:40px;white-space:normal;line-height:1.15}.count b{font-size:26px}th,td{padding:7px 6px;font-size:15px}.n{width:44px}.name{width:88px}.c{width:62px}.signin th,.signin td{padding:7px 4px}.signin td.c{padding:0}.signin .n{width:34px}.signin .name{width:72px}.signin .c{width:46px}.bar input[type=search]{flex:1;width:auto;min-width:100%}.show{width:100%;gap:0 20px}.count{width:100%;font-size:16px}.count b{margin:0 1px}}
 @media print{.bar{position:static;background:none;color:#000}.bar input,.bar label,.groups{display:none}body{background:#fff}tr{break-inside:avoid}}
 </style>
 </head>
@@ -69,7 +70,7 @@ dialog #keep{background:#a3201c;color:#fff}
 <nav class="groups" aria-label="组别"><button type="button" data-g="0" aria-pressed="true">全部</button><button type="button" data-g="1" aria-pressed="false">历届会长/<wbr>理事长</button><button type="button" data-g="2" aria-pressed="false">同乡会会长</button><button type="button" data-g="3" aria-pressed="false">执委会</button><button type="button" data-g="4" aria-pressed="false">摄影义工</button><button type="button" data-g="5" aria-pressed="false">技术支持</button><button type="button" data-g="6" aria-pressed="false">赞助单位</button></nav>
 <div class="count" aria-live="polite"><span class="p">确认出席 <b id="total">0</b> 人 · 确认缺席 <b id="absent">0</b> 人 / </span>共 94 人<span class="s"> · 签到 <b id="here">0</b> 人</span></div>
 <input type="search" id="q" placeholder="搜索姓名或身份" aria-label="搜索姓名或身份">
-<label><input type="checkbox" id="only"><span id="onlyt">只看已确认</span></label>
+<div class="show" role="radiogroup" aria-label="显示哪些人"><label><input type="radio" name="show" value="" checked>All</label><label><input type="radio" name="show" value="on"><span id="onlyt">确认出席</span></label><label id="absentl"><input type="radio" name="show" value="no">确认缺席</label></div>
 </div></div>
 <div id="warn" role="status" hidden></div>
 <!-- 确认缺席的人：在 <tr> 上加 class="no"，确认出席就不能勾。 -->
@@ -213,12 +214,14 @@ try{mode=localStorage.getItem(MODE)||''}catch(e){}
 function view(has){
   var c=document.body.classList;
   c.toggle('signin',has&&mode!=='present');c.toggle('nop',has&&mode==='arrived');
-  document.getElementById('onlyt').textContent=c.contains('nop')?'只看已签到':'只看已确认';
+  // 只显示签到栏时，筛选改为 All / 已签到
+  var a=c.contains('nop');document.getElementById('onlyt').textContent=a?'已签到':'确认出席';
+  document.getElementById('absentl').hidden=a;if(a&&show[2].checked)show[0].checked=true;
 }
 function no(b){return !b.dataset.f&&b.closest('tr').classList.contains('no')}
 function field(b){return b.dataset.f||'present'}
 var boxes=[].slice.call(document.querySelectorAll('input[data-key]'));
-var q=document.getElementById('q'),only=document.getElementById('only'),warn=document.getElementById('warn');
+var q=document.getElementById('q'),show=[].slice.call(document.querySelectorAll('[name=show]')),warn=document.getElementById('warn');
 var group=0,tabs=[].slice.call(document.querySelectorAll('[data-g]'));
 var writes=0,epoch=0,ready=false,netWarn=false;
 
@@ -265,7 +268,7 @@ function render(){
       if(h)came++;
       if(nop)c=h;
       r.classList.toggle('on',c);
-      r.hidden=(only.checked&&!c)||(t&&(r.cells[1].textContent+' '+r.cells[2].textContent).toLowerCase().indexOf(t)<0);
+      r.hidden=(show[1].checked&&!c)||(show[2].checked&&!r.classList.contains('no'))||(t&&(r.cells[1].textContent+' '+r.cells[2].textContent).toLowerCase().indexOf(t)<0);
       if(!r.hidden)vis++;
     });
     if(group&&group!==i+1)vis=0;
@@ -294,7 +297,7 @@ tabs.forEach(function(g){g.addEventListener('click',function(){
   tabs.forEach(function(x){x.setAttribute('aria-pressed',x===g)});
   render();window.scrollTo(0,0);
 })});
-q.addEventListener('input',render);only.addEventListener('change',render);
+q.addEventListener('input',render);show.forEach(function(x){x.addEventListener('change',render)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
 setInterval(function(){if(!document.hidden)pull()},POLL);
 ui();render();pull();
