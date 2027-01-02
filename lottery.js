@@ -3,8 +3,9 @@
 var KEY='cccaa-2026-party-lottery-v3',ROLL=3000;
 var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-';
 var $=function(i){return document.getElementById(i)},tier=+document.body.dataset.tier;
-var s={came:false,drawn:[],done:[]};
-function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.drawn))s=v}catch(e){}if(!Array.isArray(s.done))s.done=[]}
+var s={arr:true,drawn:[],done:[]};
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.drawn))s=v}catch(e){}if(!Array.isArray(s.done))s.done=[];
+  if(typeof s.arr!=='boolean')s.arr=true} // 默认只抽到场嘉宾
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function two(n){return (n<10?'0':'')+n}
 function mine(t){return s.drawn.filter(function(x){return x.tier===t}).reverse()}
@@ -68,7 +69,7 @@ if(!tier){ // 总入口：列出各奖项已抽出的人
       ul.scrollTop=top;
     });
   };
-  clearing(function(){return s.drawn.length||s.done.length},function(){s.drawn=[];s.done=[];save();home()});
+  clearing(function(){return s.drawn.length||s.done.length},function(){s.drawn=[];s.done=[];s.arr=true;save();home()});
   home();watch(function(){home();err(here?'':NOYES)});
   return;
 }
@@ -94,31 +95,31 @@ function loadGuests(){
 }
 // 任何奖项抽过的人和号码都不再抽，名单中途改了序号也一样
 function pool(){return guests.filter(function(g){
-  return (!s.came||(here&&here[g.id]))&&!s.drawn.some(function(x){return x.id===g.id||x.n===g.n});
+  return (!s.arr||(here&&here[g.id]))&&!s.drawn.some(function(x){return x.id===g.id||x.n===g.n});
 })}
 function ui(){
-  var n=pool().length,h=$('hist'),L=mine(tier),wait=!guests.length||(s.came&&!here);
+  var n=pool().length,h=$('hist'),L=mine(tier),wait=!guests.length||(s.arr&&!here);
   h.textContent=L.length?'已抽出：':'';
   L.forEach(function(x){var b=document.createElement('b');put(b,x);h.appendChild(b)});
   $('left').textContent=(limited(tier)?'名额 '+quota[tier]+'，'+(here?'到场 ':'已抽 ')+got(tier)+(wait?'':' · '):'')+(wait?'':'还剩 '+n+' 位可抽');
-  $('only').checked=s.came;
+  $('only').checked=s.arr;
   $('go').disabled=rolling||busy||(!wait&&(!n||full(tier)));
-  $('go').textContent=rolling?'抽奖中…':wait?(busy?'读取名单…':'重新读取名单'):full(tier)?'名额已满':n?'开始':!s.came?'已抽完':guests.some(function(g){return here[g.id]})?'到场嘉宾已抽完':'还没有人签到';
+  $('go').textContent=rolling?'抽奖中…':wait?(busy?'读取名单…':'重新读取名单'):full(tier)?'名额已满':n?'开始':!s.arr?'已抽完':guests.some(function(g){return here[g.id]})?'到场嘉宾已抽完':'还没有人签到';
   $('only').disabled=$('reset').disabled=$('finish').disabled=rolling||busy;
 }
 function label(){var w=mine(tier)[0],t=w?away(w):'';if($('away').textContent!==t)$('away').textContent=t}
 // 每次抽奖前更新名单；更新不了就用上一次读到的
 function refresh(){
   busy=true;ui();
-  return Promise.all([loadGuests().catch(function(){}),s.came||limited(tier)?loadHere().catch(function(){}):0,loadQuota()]).then(function(){
+  return Promise.all([loadGuests().catch(function(){}),s.arr||limited(tier)?loadHere().catch(function(){}):0,loadQuota()]).then(function(){
     busy=false;
-    err(!guests.length?'读不到出席名单，请检查网络后再试。':s.came&&!here?'读不到签到，请检查网络后再试。':here===null&&tried?NOYES:'');label();ui();
+    err(!guests.length?'读不到出席名单，请检查网络后再试。':s.arr&&!here?'读不到签到，请检查网络后再试。':here===null&&tried?NOYES:'');label();ui();
   });
 }
 $('go').addEventListener('click',function(){
   if(rolling||busy||off)return;
   load();
-  var had=guests.length&&(!s.came||here);
+  var had=guests.length&&(!s.arr||here);
   refresh().then(function(){
     var p=pool();if(off||!had||!p.length||full(tier))return;
     var w=Object.assign({tier:tier},p[rnd(p.length)]),end=Date.now()+ROLL;
@@ -131,7 +132,7 @@ $('go').addEventListener('click',function(){
     })();
   });
 });
-$('only').addEventListener('change',function(){load();s.came=$('only').checked;save();refresh()});
+$('only').addEventListener('change',function(){load();s.arr=$('only').checked;save();refresh()});
 clearing(function(){return mine(tier).length},function(){s.drawn=s.drawn.filter(function(x){return x.tier!==tier});win(null);ui()});
 $('finish').addEventListener('click',function(){
   load();var n=mine(tier).length;
@@ -145,6 +146,6 @@ var tried=false;
 watch(function(){
   tried=true;if(rolling||busy)return;
   label();
-  if(guests.length)err(here?'':s.came?'读不到签到，请检查网络后再试。':NOYES);ui();
+  if(guests.length)err(here?'':s.arr?'读不到签到，请检查网络后再试。':NOYES);ui();
 });
 })();
