@@ -10,17 +10,22 @@
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:2vh;padding:3vh 16px 2vh;background:#8f1512;color:#fff;font:16px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-align:center}
 header p{margin:0;font-size:clamp(14px,2.4vh,26px);color:#f6dcae}
 h1{margin:0;font-size:clamp(28px,6vh,64px);line-height:1.2;color:#ffd98a}
-#num{flex:1;display:flex;align-items:center;justify-content:center;gap:.12em;font-size:min(46vh,42vw);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#num{flex:1;display:flex;align-items:center;justify-content:center;gap:.12em;font-size:min(34vh,42vw);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 #num span{width:.86em;padding:.08em 0;border-radius:.1em;background:#fff8ea;color:#a3201c}
 #num.done span{background:#ffd98a;color:#8f1512}
+#win{min-height:calc(1.25em + 4.2vh);font-size:clamp(34px,9vh,100px);font-weight:800;line-height:1.25;color:#fff}
+#win small{display:block;min-height:1.4em;font-size:clamp(16px,3vh,32px);font-weight:400;line-height:1.4;color:#f6dcae}
+#err{margin:0;padding:8px 16px;border-radius:8px;background:#fff0c2;color:#5a3b00}
 button{font:inherit;cursor:pointer}
 #go{min-width:min(340px,80vw);padding:.35em 1em;font-size:clamp(26px,5vh,48px);font-weight:700;border:0;border-radius:999px;background:#ffd98a;color:#8f1512}
 #go:disabled{opacity:.55;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#hist{min-height:2.2em;max-width:1100px;font-size:clamp(18px,3.4vh,34px);line-height:1.35}
-#hist b{display:inline-block;margin:0 .25em;font-variant-numeric:tabular-nums}
+#hist{min-height:2.2em;max-width:1100px;font-size:clamp(16px,2.6vh,28px);line-height:1.35}
+#hist{max-height:22vh;overflow:auto}
+#hist b{display:inline-block;margin:0 .45em;font-variant-numeric:tabular-nums}
 footer{display:flex;gap:8px 18px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px;color:#f6dcae}
-footer input{width:58px;font:inherit;text-align:center;padding:4px;border:1px solid #f6dcae80;border-radius:6px;background:transparent;color:#fff}
+footer label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+footer input{width:18px;height:18px}
 footer button{padding:5px 14px;border:1px solid #f6dcae80;border-radius:6px;background:transparent;color:#f6dcae}
 dialog{border:0;border-radius:12px;padding:24px;width:min(360px,90vw);font-size:18px;color:#2b2320}
 dialog::backdrop{background:#000a}
@@ -32,65 +37,91 @@ dialog #no{background:#a3201c;color:#fff}
 </head>
 <body>
 <header><p>美国华盛顿地区同乡会联合会 2026年度总结暨迎接新年活动</p><h1>幸运抽奖</h1></header>
-<div id="num" role="status"><span>-</span><span>-</span></div>
+<div id="num" aria-hidden="true"><span>-</span><span>-</span></div>
+<div id="win" role="status"><span id="name"></span><small id="role"></small></div>
+<p id="err" role="alert" hidden></p>
 <button id="go" type="button">开始</button>
 <div id="hist"></div>
 <footer>
-<label>号码范围 <input id="lo" type="number" min="0" max="99" inputmode="numeric" aria-label="最小号码"></label>
-<label>到 <input id="hi" type="number" min="0" max="99" inputmode="numeric" aria-label="最大号码"></label>
+<label><input id="only" type="checkbox">只抽已确认出席的嘉宾</label>
 <span id="left"></span>
 <button id="reset" type="button">清空重来</button>
 </footer>
-<dialog id="ask"><p>清空已抽出的号码，重新开始吗？</p><div><button type="button" id="no" autofocus>保留</button><button type="button" id="yes">清空</button></div></dialog>
+<dialog id="ask"><p>清空已抽出的名单，重新开始吗？</p><div><button type="button" id="no" autofocus>保留</button><button type="button" id="yes">清空</button></div></dialog>
 <script>
 (function(){
-var KEY='cccaa-2026-party-lottery',ROLL=3000;
+var KEY='cccaa-2026-party-lottery-v2',ROLL=3000;
+var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/attendance?select=id&present=is.true',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-';
 var $=function(i){return document.getElementById(i)},d=$('num').children;
-var s={lo:1,hi:99,drawn:[]},rolling=false;
-function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.drawn)&&v.lo<=v.hi)s=v}catch(e){}}
-load();
+var s={only:false,drawn:[]},guests=[],yes=null,rolling=false,busy=false;
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.drawn))s=v}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function two(n){return (n<10?'0':'')+n}
 function show(t){d[0].textContent=t[0];d[1].textContent=t[1]}
+function win(g){show(g?two(g.n):'--');$('name').textContent=g?g.name:'';$('role').textContent=g?g.role:'';$('num').className=g?'done':''}
+function err(t){$('err').textContent=t||'';$('err').hidden=!t}
 function rnd(n){ // 0 到 n-1，每个机会相等
   var a=new Uint32Array(1),m=Math.floor(4294967296/n)*n;
   do{crypto.getRandomValues(a)}while(a[0]>=m);
   return a[0]%n;
 }
-function pool(){var p=[];for(var i=s.lo;i<=s.hi;i++)if(s.drawn.indexOf(i)<0)p.push(i);return p}
+function get(url,o){
+  var ac=new AbortController(),t=setTimeout(function(){ac.abort()},8000);
+  return fetch(url,Object.assign({cache:'no-store',signal:ac.signal},o)).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).finally(function(){clearTimeout(t)});
+}
+// 号码就是出席名单网页上的序号，姓名直接从那一页读取
+function loadGuests(){
+  return get('index.html').then(function(h){
+    var doc=new DOMParser().parseFromString(h,'text/html');
+    guests=[].map.call(doc.querySelectorAll('section tbody tr'),function(r){
+      return {n:+r.cells[0].textContent,name:r.cells[1].textContent,role:r.cells[2].textContent,id:+r.querySelector('input').dataset.key};
+    });
+    if(!guests.length)throw new Error('empty');
+  });
+}
+function loadYes(){return get(API,{headers:{apikey:PUB}}).then(function(t){yes={};JSON.parse(t).forEach(function(x){yes[x.id]=1})})}
+// 抽过的人和抽过的号码都不再抽，名单中途改了序号也一样
+function pool(){return guests.filter(function(g){
+  return (!s.only||(yes&&yes[g.id]))&&!s.drawn.some(function(x){return x.id===g.id||x.n===g.n});
+})}
 function ui(){
-  var n=pool().length,h=$('hist');
+  var n=pool().length,h=$('hist'),wait=!guests.length||(s.only&&!yes);
   h.textContent=s.drawn.length?'已抽出：':'';
-  s.drawn.forEach(function(x){var b=document.createElement('b');b.textContent=two(x);h.appendChild(b)});
-  $('left').textContent='还剩 '+n+' 个号码';
-  $('lo').value=s.lo;$('hi').value=s.hi;
-  $('go').disabled=rolling||!n;$('go').textContent=rolling?'抽奖中…':n?'开始':'已抽完';
-  $('lo').disabled=$('hi').disabled=$('reset').disabled=rolling;
+  s.drawn.slice().reverse().forEach(function(x){var b=document.createElement('b');b.textContent=two(x.n)+' '+x.name;h.appendChild(b)});
+  $('left').textContent=wait?'':'还剩 '+n+' 位';
+  $('only').checked=s.only;
+  $('go').disabled=rolling||busy||(!wait&&!n);
+  $('go').textContent=rolling?'抽奖中…':wait?(busy?'读取名单…':'重新读取名单'):n?'开始':'已抽完';
+  $('only').disabled=$('reset').disabled=rolling||busy;
+}
+// 每次抽奖前更新名单；更新不了就用上一次读到的
+function refresh(){
+  busy=true;ui();
+  return Promise.all([loadGuests().catch(function(){}),s.only?loadYes().catch(function(){}):0]).then(function(){
+    busy=false;
+    err(!guests.length?'读不到出席名单，请检查网络后再试。':s.only&&!yes?'读不到出席确认，请检查网络后再试。':'');ui();
+  });
 }
 $('go').addEventListener('click',function(){
-  if(rolling)return;
-  load(); // 另一个窗口抽过的号码也不再抽
-  var p=pool();if(!p.length)return ui();
-  var win=p[rnd(p.length)],end=Date.now()+ROLL;
-  rolling=true;$('num').className='';$('num').setAttribute('aria-live','off');ui();
-  (function tick(){
-    var left=end-Date.now();
-    if(left>0){show(two(p[rnd(p.length)]));setTimeout(tick,left>900?60:160);return}
-    rolling=false;s.drawn.push(win);save();
-    $('num').setAttribute('aria-live','polite');show(two(win));$('num').className='done';ui();$('go').focus();
-  })();
+  if(rolling||busy)return;
+  load();
+  var had=guests.length&&(!s.only||yes);
+  refresh().then(function(){
+    var p=pool();if(!had||!p.length)return;
+    var w=p[rnd(p.length)],end=Date.now()+ROLL;
+    rolling=true;win(null);ui();
+    (function tick(){
+      var left=end-Date.now();
+      if(left>0){show(two(p[rnd(p.length)].n));setTimeout(tick,left>900?60:160);return}
+      rolling=false;s.drawn.push(w);save();win(w);ui();$('go').focus();
+    })();
+  });
 });
-function range(){
-  var a=parseInt($('lo').value,10),b=parseInt($('hi').value,10);
-  if(a>=0&&b<=99&&a<=b){s.lo=a;s.hi=b;save()}
-  ui();
-}
-$('lo').addEventListener('change',range);$('hi').addEventListener('change',range);
+$('only').addEventListener('change',function(){load();s.only=$('only').checked;save();refresh()});
 $('reset').addEventListener('click',function(){if(s.drawn.length)$('ask').showModal()});
 $('no').addEventListener('click',function(){$('ask').close()});
-$('yes').addEventListener('click',function(){$('ask').close();s.drawn=[];save();show('--');$('num').className='';ui()});
-if(s.drawn.length){show(two(s.drawn[s.drawn.length-1]));$('num').className='done'}
-ui();
+$('yes').addEventListener('click',function(){$('ask').close();s.drawn=[];save();win(null);ui()});
+load();win(s.drawn[s.drawn.length-1]);refresh();
 })();
 </script>
 </body>
