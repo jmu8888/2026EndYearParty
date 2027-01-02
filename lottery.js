@@ -17,9 +17,9 @@ function clearing(has,done){
 if(!tier){ // 总入口：列出各奖项已抽出的人
   var home=function(){
     load();
-    document.querySelectorAll('#prizes a').forEach(function(a){
+    document.querySelectorAll('#prizes section').forEach(function(a){
       var L=mine(+a.dataset.t),ul=a.querySelector('ul');
-      a.querySelector('em').textContent=L.length?'已抽出 '+L.length+' 位':'点击进入抽奖';
+      a.querySelector('em').textContent=L.length?'已抽出 '+L.length+' 位':'';
       ul.textContent='';ul.className=L.length>8?'many':'';
       L.forEach(function(x){var li=document.createElement('li');li.textContent=two(x.n)+' '+x.name;ul.appendChild(li)});
     });

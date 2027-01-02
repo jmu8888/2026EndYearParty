@@ -25,10 +25,12 @@ footer input{width:1.2em;height:1.2em;margin:0}
 footer button,footer a{padding:.25em 1em;border:1px solid #f6dcae80;border-radius:.4em;background:transparent;color:#f6dcae;text-decoration:none}
 /* 总入口 */
 #prizes{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*4);margin:calc(var(--u)*4) 0 calc(var(--u)*3)}
-#prizes a{display:flex;flex-direction:column;min-height:0;padding:calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*2);border-radius:calc(var(--u)*2.5);background:#fff8ea;color:#8f1512;text-decoration:none}
+#prizes section{display:flex;flex-direction:column;min-height:0;padding:calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*2);border-radius:calc(var(--u)*2.5);background:#fff8ea;color:#8f1512}
+#prizes h2{margin:0;font-size:calc(var(--u)*10);line-height:1.2}
+#prizes a{display:block;border-radius:calc(var(--u)*1.5);text-decoration:none}
 #prizes a:hover{background:#ffd98a}
-#prizes strong{font-size:calc(var(--u)*10);line-height:1.2}
-#prizes em{font-style:normal;font-size:calc(var(--u)*2.8);color:#7a5a3a}
+#prizes a:focus-visible{outline-color:#a3201c}
+#prizes em{min-height:1.4em;font-style:normal;font-size:calc(var(--u)*2.8);color:#7a5a3a}
 #prizes ul{flex:1;min-height:0;overflow:auto;list-style:none;margin:calc(var(--u)*2) 0 0;padding:0;font-size:calc(var(--u)*3.4);font-weight:700;line-height:1.5;color:#2b2320}
 #prizes ul.many{columns:2;column-gap:0;font-size:calc(var(--u)*2.7)}
 dialog{border:0;border-radius:12px;padding:24px;width:min(380px,90vw);font-size:18px;color:#2b2320}
