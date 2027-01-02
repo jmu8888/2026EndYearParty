@@ -49,7 +49,7 @@ if(!tier){ // 总入口：列出各奖项已抽出的人
     document.querySelectorAll('#prizes section').forEach(function(a){
       var t=+a.dataset.t,L=mine(t),ul=a.querySelector('ul'),k=a.querySelector('a'),fin=s.done.indexOf(t)>=0;
       if(fin)k.removeAttribute('href');else k.href='lottery'+t+'.html';
-      a.querySelector('em').textContent=(L.length?'已抽出 '+L.length+' 位':'')+(fin?(L.length?' · ':'')+'已完成':'');
+      a.querySelector('em').textContent=(!L.length?'':here?'已抽出 '+L.filter(function(x){return here[x.id]}).length+' 位（到场）':'已抽出 '+L.length+' 位')+(fin?(L.length?' · ':'')+'已完成':'');
       ul.textContent='';ul.className=L.length>8?'many':'';
       L.forEach(function(x){var li=document.createElement('li');put(li,x);ul.appendChild(li)});
     });
