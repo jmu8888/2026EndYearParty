@@ -1,13 +1,29 @@
 (function(){
 // 四个网页共用：三个奖项的中奖记录存在同一处，所以一个号码只能中一次
 var KEY='cccaa-2026-party-lottery-v3',ROLL=3000;
-var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/attendance?select=id&present=is.true',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-';
+var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/attendance?select=*',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-';
 var $=function(i){return document.getElementById(i)},tier=+document.body.dataset.tier;
 var s={only:false,drawn:[],done:[]};
 function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.drawn))s=v}catch(e){}if(!Array.isArray(s.done))s.done=[]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function two(n){return (n<10?'0':'')+n}
 function mine(t){return s.drawn.filter(function(x){return x.tier===t}).reverse()}
+// 出席网页上的勾选：yes 是确认出席，here 是当天签到。没读到（或还没有签到栏）时是 null，不注明
+var yes=null,here=null;
+function get(url,o){
+  var ac=new AbortController(),t=setTimeout(function(){ac.abort()},8000);
+  return fetch(url,Object.assign({cache:'no-store',signal:ac.signal},o)).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).finally(function(){clearTimeout(t)});
+}
+function loadYes(){return get(API,{headers:{apikey:PUB}}).then(function(t){var d=JSON.parse(t),y={},h={};d.forEach(function(x){if(x.present)y[x.id]=1;if(x.arrived)h[x.id]=1});yes=y;here=d.length&&'arrived' in d[0]?h:null})}
+function away(x){return here&&!here[x.id]?'（未到场）':''}
+function err(t){$('err').textContent=t||'';$('err').hidden=!t}
+function put(el,x){var i=document.createElement('i');i.textContent=away(x);el.textContent=two(x.n)+' '+x.name;el.appendChild(i)}
+// 每 8 秒更新一次，有人补签到后“未到场”自动消失
+function watch(f){
+  var go=function(){if(!off)loadYes().catch(function(){}).then(f)};
+  go();setInterval(function(){if(!document.hidden)go()},8000);
+}
+var NOYES='读不到签到，暂时不能注明谁未到场。';
 function clearing(has,done){
   $('reset').addEventListener('click',function(){load();if(has())$('ask').showModal()});
   $('no').addEventListener('click',function(){$('ask').close()});
@@ -35,26 +51,21 @@ if(!tier){ // 总入口：列出各奖项已抽出的人
       if(fin)k.removeAttribute('href');else k.href='lottery'+t+'.html';
       a.querySelector('em').textContent=(L.length?'已抽出 '+L.length+' 位':'')+(fin?(L.length?' · ':'')+'已完成':'');
       ul.textContent='';ul.className=L.length>8?'many':'';
-      L.forEach(function(x){var li=document.createElement('li');li.textContent=two(x.n)+' '+x.name;ul.appendChild(li)});
+      L.forEach(function(x){var li=document.createElement('li');put(li,x);ul.appendChild(li)});
     });
   };
   clearing(function(){return s.drawn.length||s.done.length},function(){s.drawn=[];s.done=[];save();home()});
-  home();
+  home();watch(function(){home();err(yes?'':NOYES)});
   return;
 }
 
-var d=$('num').children,guests=[],yes=null,rolling=false,busy=false;
+var d=$('num').children,guests=[],rolling=false,busy=false;
 function show(t){d[0].textContent=t[0];d[1].textContent=t[1]}
-function win(g){show(g?two(g.n):'--');$('name').textContent=g?g.name:'';$('role').textContent=g?g.role:'';$('num').className=g?'done':''}
-function err(t){$('err').textContent=t||'';$('err').hidden=!t}
+function win(g){show(g?two(g.n):'--');$('name').textContent=g?g.name:'';$('away').textContent=g?away(g):'';$('role').textContent=g?g.role:'';$('num').className=g?'done':''}
 function rnd(n){ // 0 到 n-1，每个机会相等
   var a=new Uint32Array(1),m=Math.floor(4294967296/n)*n;
   do{crypto.getRandomValues(a)}while(a[0]>=m);
   return a[0]%n;
-}
-function get(url,o){
-  var ac=new AbortController(),t=setTimeout(function(){ac.abort()},8000);
-  return fetch(url,Object.assign({cache:'no-store',signal:ac.signal},o)).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).finally(function(){clearTimeout(t)});
 }
 // 号码就是出席名单网页上的序号，姓名直接从那一页读取
 function loadGuests(){
@@ -67,7 +78,6 @@ function loadGuests(){
     guests=L;
   });
 }
-function loadYes(){return get(API,{headers:{apikey:PUB}}).then(function(t){var y={};JSON.parse(t).forEach(function(x){y[x.id]=1});yes=y})}
 // 任何奖项抽过的人和号码都不再抽，名单中途改了序号也一样
 function pool(){return guests.filter(function(g){
   return (!s.only||(yes&&yes[g.id]))&&!s.drawn.some(function(x){return x.id===g.id||x.n===g.n});
@@ -75,19 +85,20 @@ function pool(){return guests.filter(function(g){
 function ui(){
   var n=pool().length,h=$('hist'),L=mine(tier),wait=!guests.length||(s.only&&!yes);
   h.textContent=L.length?'已抽出：':'';
-  L.forEach(function(x){var b=document.createElement('b');b.textContent=two(x.n)+' '+x.name;h.appendChild(b)});
+  L.forEach(function(x){var b=document.createElement('b');put(b,x);h.appendChild(b)});
   $('left').textContent=wait?'':'还剩 '+n+' 位可抽';
   $('only').checked=s.only;
   $('go').disabled=rolling||busy||(!wait&&!n);
   $('go').textContent=rolling?'抽奖中…':wait?(busy?'读取名单…':'重新读取名单'):n?'开始':'已抽完';
   $('only').disabled=$('reset').disabled=$('finish').disabled=rolling||busy;
 }
+function label(){var w=mine(tier)[0],t=w?away(w):'';if($('away').textContent!==t)$('away').textContent=t}
 // 每次抽奖前更新名单；更新不了就用上一次读到的
 function refresh(){
   busy=true;ui();
   return Promise.all([loadGuests().catch(function(){}),s.only?loadYes().catch(function(){}):0]).then(function(){
     busy=false;
-    err(!guests.length?'读不到出席名单，请检查网络后再试。':s.only&&!yes?'读不到出席确认，请检查网络后再试。':'');ui();
+    err(!guests.length?'读不到出席名单，请检查网络后再试。':s.only&&!yes?'读不到出席确认，请检查网络后再试。':yes===null&&tried?NOYES:'');label();ui();
   });
 }
 $('go').addEventListener('click',function(){
@@ -116,4 +127,10 @@ $('back').addEventListener('click',function(){$('fin').close()});
 $('tohome').addEventListener('click',function(){location.replace('lottery.html')}); // 只回总页，不锁定
 $('lock').addEventListener('click',function(){load();s.done.push(tier);save();location.replace('lottery.html')});
 load();win(mine(tier)[0]);refresh();
+var tried=false;
+watch(function(){
+  tried=true;if(rolling||busy)return;
+  label();
+  if(guests.length)err(yes?'':s.only?'读不到出席确认，请检查网络后再试。':NOYES);ui();
+});
 })();

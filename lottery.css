@@ -18,6 +18,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:calc(var(--u)*.
 #go:disabled{opacity:.55;cursor:default}
 #err{margin:calc(var(--u)*1) 0 0;padding:.3em 1em;border-radius:.4em;background:#fff0c2;color:#5a3b00}
 #hist{flex:1;min-height:0;width:100%;margin-top:calc(var(--u)*1.2);overflow:auto;font-size:calc(var(--u)*2.8)}
+#away{font-size:.5em;font-weight:700;color:#ffd98a}
+#hist i,#prizes li i{font-style:normal;font-weight:400;font-size:.8em;white-space:nowrap}
+#prizes ul.many li i{font-size:.7em}
 #hist b{display:inline-block;margin:0 .5em;font-variant-numeric:tabular-nums}
 footer{display:flex;gap:calc(var(--u)*3);align-items:center;justify-content:center;font-size:calc(var(--u)*2);color:#f6dcae}
 footer label{display:flex;gap:.5em;align-items:center;cursor:pointer}
@@ -37,7 +40,7 @@ footer button:disabled{opacity:.5;cursor:default}
 #prizes a:focus-visible{outline-color:#a3201c}
 #prizes em{min-height:1.4em;font-style:normal;font-size:calc(var(--u)*2.8);color:#7a5a3a}
 #prizes ul{flex:1;min-height:0;overflow:auto;list-style:none;margin:calc(var(--u)*2) 0 0;padding:0;font-size:calc(var(--u)*3.4);font-weight:700;line-height:1.5;color:#2b2320}
-#prizes ul.many{columns:2;column-gap:0;font-size:calc(var(--u)*2.7)}
+#prizes ul.many{display:grid;grid-template-columns:1fr 1fr;align-content:start;font-size:calc(var(--u)*2.7)}
 dialog{border:0;border-radius:12px;padding:24px;width:min(380px,90vw);font-size:18px;color:#2b2320}
 dialog::backdrop{background:#000a}
 dialog p{margin:0 0 18px}
