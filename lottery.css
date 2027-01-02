@@ -43,4 +43,4 @@ dialog::backdrop{background:#000a}
 dialog p{margin:0 0 18px}
 dialog div{display:flex;gap:10px}
 dialog button{flex:1;height:46px;border-radius:8px;border:1px solid #a3201c;background:#fff;color:#a3201c}
-dialog #no{background:#a3201c;color:#fff}
+dialog #no,dialog #back{background:#a3201c;color:#fff}

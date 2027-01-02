@@ -3,8 +3,8 @@
 var KEY='cccaa-2026-party-lottery-v3',ROLL=3000;
 var API='https://tpfttxxcsilrfbznlhcc.supabase.co/rest/v1/attendance?select=id&present=is.true',PUB='sb_publishable_EYzbBfUDuMv-e29i4JqXYQ_2WH63-H-';
 var $=function(i){return document.getElementById(i)},tier=+document.body.dataset.tier;
-var s={only:false,drawn:[]};
-function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.drawn))s=v}catch(e){}}
+var s={only:false,drawn:[],done:[]};
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.drawn))s=v}catch(e){}if(!Array.isArray(s.done))s.done=[]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function two(n){return (n<10?'0':'')+n}
 function mine(t){return s.drawn.filter(function(x){return x.tier===t}).reverse()}
@@ -17,23 +17,28 @@ function clearing(has,done){
 // 同一时刻只有最后打开的那个页面能用，其余的立即停用
 var LIVE='cccaa-2026-party-lottery-live',me=Date.now()+'-'+Math.random(),off=false;
 function claim(){try{localStorage.setItem(LIVE,me)}catch(e){}}
-function stop(){off=true;if($('ask').open)$('ask').close();$('off').hidden=false}
+function stop(){off=true;document.querySelectorAll('dialog[open]').forEach(function(x){x.close()});$('off').hidden=false}
 addEventListener('storage',function(e){if(e.key===LIVE&&e.newValue&&e.newValue!==me)stop()});
 addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
 $('here').addEventListener('click',function(){location.reload()});
 claim();
 
+// 已完成的奖项不能再打开，直接回总入口
+load();
+if(tier&&s.done.indexOf(tier)>=0){location.replace('lottery.html');return}
+
 if(!tier){ // 总入口：列出各奖项已抽出的人
   var home=function(){
     load();
     document.querySelectorAll('#prizes section').forEach(function(a){
-      var L=mine(+a.dataset.t),ul=a.querySelector('ul');
-      a.querySelector('em').textContent=L.length?'已抽出 '+L.length+' 位':'';
+      var t=+a.dataset.t,L=mine(t),ul=a.querySelector('ul'),k=a.querySelector('a'),fin=s.done.indexOf(t)>=0;
+      if(fin)k.removeAttribute('href');else k.href='lottery'+t+'.html';
+      a.querySelector('em').textContent=(L.length?'已抽出 '+L.length+' 位':'')+(fin?(L.length?' · ':'')+'已完成':'');
       ul.textContent='';ul.className=L.length>8?'many':'';
       L.forEach(function(x){var li=document.createElement('li');li.textContent=two(x.n)+' '+x.name;ul.appendChild(li)});
     });
   };
-  clearing(function(){return s.drawn.length},function(){s.drawn=[];save();home()});
+  clearing(function(){return s.drawn.length||s.done.length},function(){s.drawn=[];s.done=[];save();home()});
   home();
   return;
 }
@@ -103,6 +108,11 @@ $('go').addEventListener('click',function(){
 });
 $('only').addEventListener('change',function(){load();s.only=$('only').checked;save();refresh()});
 clearing(function(){return mine(tier).length},function(){s.drawn=s.drawn.filter(function(x){return x.tier!==tier});win(null);ui()});
-$('finish').addEventListener('click',function(){location.replace('lottery.html')});
+$('finish').addEventListener('click',function(){
+  load();var n=mine(tier).length;
+  $('sum').textContent=n?'已抽出 '+n+' 位。':'还没有抽出任何人。';$('fin').showModal();
+});
+$('back').addEventListener('click',function(){$('fin').close()});
+$('lock').addEventListener('click',function(){load();s.done.push(tier);save();location.replace('lottery.html')});
 load();win(mine(tier)[0]);refresh();
 })();
