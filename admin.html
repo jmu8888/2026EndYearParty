@@ -49,7 +49,7 @@ a{color:#a3201c}
 <button type="submit">保存</button>
 </form>
 <p id="msg" role="status"></p>
-<nav><a href="index.html">出席网页</a><a href="lottery.html">抽奖总页</a></nav>
+<nav><a href="index.html">出席网页</a><a href="lottery.html" id="lot" hidden>抽奖总页</a></nav>
 </main>
 <script>
 (function(){
@@ -70,7 +70,7 @@ $('login').addEventListener('submit',function(e){
     if(ok!==true){msg('用户名或密码不对。');return}
     return api('settings?select=*').then(function(d){
       $('mode').value=d[0].view_mode;Q.forEach(function(q){$(q).value=d[0][q]===null?DEF[q]:d[0][q]});
-      who=w;$('pwd').value='';f.hidden=true;$('set').hidden=false;$('mode').focus();
+      who=w;$('pwd').value='';f.hidden=true;$('set').hidden=$('lot').hidden=false;$('mode').focus();
     });
   }).catch(fail).then(function(){busy(f,false)});
 });
