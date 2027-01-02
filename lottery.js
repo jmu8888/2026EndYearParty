@@ -87,15 +87,16 @@ function loadGuests(){
   return get('index.html').then(function(h){
     var doc=new DOMParser().parseFromString(h,'text/html');
     var L=[].map.call(doc.querySelectorAll('section tbody tr'),function(r){
-      return {n:+r.cells[0].textContent,name:r.cells[1].textContent,role:r.cells[2].textContent,id:+r.querySelector('input').dataset.key};
+      return {n:+r.cells[0].textContent,name:r.cells[1].textContent,role:r.cells[2].textContent,id:+r.querySelector('input').dataset.key,no:r.classList.contains('no')};
     });
     if(!L.length)throw new Error('empty');
     guests=L;
   });
 }
+// 不能出席的人（名单上 class="no"）不抽，除非当天签到了
 // 任何奖项抽过的人和号码都不再抽，名单中途改了序号也一样
 function pool(){return guests.filter(function(g){
-  return (!s.arr||(here&&here[g.id]))&&!s.drawn.some(function(x){return x.id===g.id||x.n===g.n});
+  return (s.arr||g.no?here&&here[g.id]:true)&&!s.drawn.some(function(x){return x.id===g.id||x.n===g.n});
 })}
 function ui(){
   var n=pool().length,h=$('hist'),L=mine(tier),wait=!guests.length||(s.arr&&!here);
